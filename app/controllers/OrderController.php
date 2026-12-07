@@ -3,6 +3,7 @@
 namespace App\controllers;
 
 use App\models\OrderModel;
+use Flight;
 
 class OrderController
 {
@@ -35,6 +36,26 @@ class OrderController
             'statuses'   => OrderModel::STATUSES,
             'customers'  => OrderModel::customerOptions(),
             'breadcrumb' => $this->breadcrumb(),
+        ]);
+    }
+
+    public function show(string $id): void
+    {
+        $orderId = OrderModel::id($id);
+        $order = $orderId === null ? null : OrderModel::findWithLines($orderId);
+
+        if ($order === null) {
+            Flight::notFound();
+            return;
+        }
+
+        view('orders/show', [
+            'order'      => $order,
+            'breadcrumb' => [
+                ['label' => 'Accueil', 'url' => '/'],
+                ['label' => 'Commandes', 'url' => '/orders'],
+                ['label' => 'Commande n° ' . $order['id'], 'url' => null],
+            ],
         ]);
     }
 

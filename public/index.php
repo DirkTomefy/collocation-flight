@@ -28,9 +28,7 @@ require __DIR__ . '/../app/config/twig.php';
 Flight::set('flight.log_errors', true);
 
 Flight::map('notFound', function () {
-    Flight::response()->status(404);
-    view('errors/404');
-    Flight::response()->send();
+    Flight::halt(404, twig()->render('errors/404.twig'));
 });
 Flight::map('error', function (Throwable $e) {
     error_log((string) $e);

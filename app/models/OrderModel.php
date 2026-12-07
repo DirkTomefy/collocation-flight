@@ -31,6 +31,56 @@ class OrderModel
         ];
     }
 
+    public static function findWithLines(int $id): ?array
+    {
+        $rows = Flight::db()->fetchAll(
+            'SELECT o.id, o.customer_id, o.user_id, o.status, o.created_at, o.updated_at,
+                    c.name AS customer_name, u.name AS user_name,
+                    l.id AS line_id, l.product_id, l.quantity, l.unit_price,
+                    p.name AS product_name
+             FROM orders o
+             JOIN customers c ON c.id = o.customer_id
+             JOIN users u ON u.id = o.user_id
+             LEFT JOIN order_lines l ON l.order_id = o.id
+             LEFT JOIN products p ON p.id = l.product_id
+             WHERE o.id = ?
+             ORDER BY l.id',
+            [$id]
+        );
+
+        return $rows ? self::assemble($rows) : null;
+    }
+
+    private static function assemble(array $rows): array
+    {
+        $order = [];
+        foreach (['id', 'customer_id', 'user_id', 'status', 'created_at', 'updated_at', 'customer_name', 'user_name'] as $key) {
+            $order[$key] = $rows[0][$key];
+        }
+
+        $order['lines'] = [];
+        foreach ($rows as $row) {
+            if ($row['line_id'] !== null) {
+                $order['lines'][] = self::line($row);
+            }
+        }
+        $order['total'] = array_sum(array_column($order['lines'], 'amount'));
+
+        return $order;
+    }
+
+    private static function line(mixed $row): array
+    {
+        return [
+            'id'           => (int) $row['line_id'],
+            'product_id'   => (int) $row['product_id'],
+            'product_name' => $row['product_name'],
+            'quantity'     => (int) $row['quantity'],
+            'unit_price'   => (int) $row['unit_price'],
+            'amount'       => (int) $row['quantity'] * (int) $row['unit_price'],
+        ];
+    }
+
     public static function customerOptions(): array
     {
         return Flight::db()->fetchPairs('SELECT id, name FROM customers ORDER BY name COLLATE NOCASE');
