@@ -1,8 +1,13 @@
 <?php
-// Affiche app/views/<name>.twig.
 function view(string $name, array $data = []): void
 {
     echo Flight::view()->render($name . '.twig', $data);
+}
+
+function input(string $key): string
+{
+    $value = Flight::request()->data[$key] ?? '';
+    return is_string($value) ? $value : '';
 }
 
 function csrf_token(): string
@@ -15,7 +20,6 @@ function csrf_field(): string
     return '<input type="hidden" name="' . \App\middlewares\CsrfMiddleware::fieldName() . '" value="'
         . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
 }
-
 
 /*
 !Remarque pour tsimbina voici comment on l'utilise :

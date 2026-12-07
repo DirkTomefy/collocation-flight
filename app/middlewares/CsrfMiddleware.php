@@ -1,5 +1,4 @@
 <?php
-// app/middlewares/CsrfMiddleware.php
 namespace App\middlewares;
 
 use Flight;
@@ -32,7 +31,7 @@ class CsrfMiddleware
     public static function handle(): void
     {
         self::ensureSession();
-        self::token(); // garantit qu'il existe pour les pages GET suivantes
+        self::token();
 
         $method = strtoupper(Flight::request()->method);
         if (in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
@@ -44,7 +43,11 @@ class CsrfMiddleware
             ?? '';
 
         if (!is_string($sent) || !hash_equals($_SESSION[self::SESSION_KEY], $sent)) {
-            Flight::halt(403, 'Session expirée ou jeton CSRF invalide. Rechargez la page et réessayez.');
+            if (!empty($_SESSION['session_expired'])) {
+                header('Location: /login', true, 303);
+                exit;
+            }
+            Flight::halt(403, Flight::view()->render('errors/403.twig'));
         }
     }
 

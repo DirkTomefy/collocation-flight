@@ -1,13 +1,12 @@
 <?php
-// Point d'entrée : tout passe par ce fichier.
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\middlewares\CsrfMiddleware;
 
-// Expiration après 30 minutes d'inactivité.
 const SESSION_TIMEOUT = 30 * 60;
-ini_set('session.gc_maxlifetime', (string) SESSION_TIMEOUT); // sinon PHP peut effacer la session avant
+ini_set('session.gc_maxlifetime', (string) SESSION_TIMEOUT);
 
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
 if (!empty($_SESSION['user_id'])) {
@@ -21,7 +20,6 @@ if (!empty($_SESSION['user_id'])) {
 
 $config = require __DIR__ . '/../app/config/config.php';
 
-
 Flight::register('db', \flight\database\SimplePdo::class, [ $config['db']['dsn'] ], function ($db) {
     $db->exec('PRAGMA foreign_keys = ON');
 });
@@ -29,8 +27,23 @@ Flight::register('db', \flight\database\SimplePdo::class, [ $config['db']['dsn']
 require __DIR__ . '/../app/config/twig.php';
 Flight::set('flight.log_errors', true);
 
+Flight::map('notFound', function () {
+    Flight::response()->status(404);
+    view('errors/404');
+    Flight::response()->send();
+});
+Flight::map('error', function (Throwable $e) {
+    error_log((string) $e);
+    try {
+        $page = Flight::view()->render('errors/500.twig');
+    } catch (Throwable) {
+        $page = 'Erreur du serveur.';
+    }
+    Flight::halt(500, $page);
+});
+
 Flight::before('start', [CsrfMiddleware::class, 'handle']);
 
 require __DIR__ . '/../app/config/routes.php';
 
-Flight::start();   // toujours en dernier
+Flight::start();
