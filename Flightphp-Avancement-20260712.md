@@ -52,12 +52,12 @@ Tous les deux: Contexte
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [X] PHP installé (version : 8.5.13)
+- [X] Composer installé (version : 2.11.3)
+- [X] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [X] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** Diferrence de version entre Membre1 avant (8.2.10) mais on a upgrader celle du Membre 2
 
 ---
 
