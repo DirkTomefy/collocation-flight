@@ -1,0 +1,35 @@
+{% if current_user %}
+    {% set manager = current_user.role in ['gestionnaire', 'admin'] %}
+    {% set links = [
+        { url: '/', label: 'Accueil', show: true },
+        { url: '/customers', label: 'Colocataires', show: true },
+        { url: '/products', label: 'Produits', show: true },
+        { url: '/orders', label: 'Commandes', show: true },
+        { url: '/dashboard', label: 'Tableau de bord', show: manager },
+        { url: '/users', label: 'Comptes', show: current_user.role == 'admin' },
+        { url: '/profile', label: 'Profil', show: true },
+    ] %}
+{% else %}
+    {% set links = [
+        { url: '/', label: 'Accueil', show: true },
+        { url: '/login', label: 'Connexion', show: true },
+        { url: '/register', label: 'Inscription', show: true },
+    ] %}
+{% endif %}
+
+<nav class="d-flex flex-wrap app-links" aria-label="Menu principal">
+    {% for link in links|filter(link => link.show) %}
+        {% set active = current_path == link.url or (link.url != '/' and current_path starts with link.url ~ '/') %}
+        <a href="{{ link.url }}"{% if active %} class="active" aria-current="page"{% endif %}>{{ link.label }}</a>
+    {% endfor %}
+</nav>
+
+{% if current_user %}
+    <div class="app-user d-flex align-items-center ms-auto">
+        <span>{{ current_user.name }} · {{ current_user.role }}</span>
+        <form method="post" action="/logout">
+            {{ csrf_field() }}
+            <button type="submit" class="app-logout">Déconnexion</button>
+        </form>
+    </div>
+{% endif %}
