@@ -17,6 +17,7 @@
 | Consulter les dépenses (liste, détail) et le tableau de bord | Non | Oui | Oui | Oui |
 | Ajouter une dépense | Non | Oui | Oui | Oui |
 | Commenter une dépense | Non | Oui | Oui | Oui |
+| Modifier une dépense | Non | Les siennes | Toutes | Toutes |
 | Supprimer une dépense (mise à la corbeille) | Non | Les siennes | Toutes | Toutes |
 | Valider ou contester une dépense | Non | Non | Oui | Oui |
 | Consulter la corbeille, restaurer, supprimer définitivement | Non | Non | Oui | Oui |
@@ -35,7 +36,8 @@ Un administrateur ne peut pas changer son propre rôle. Toute inscription crée 
 - **Détail d'une dépense (Tomefy)** : informations, part de chacun, commentaires, historique, retour à la liste.
 - **Suivi (Tomefy)** : commenter une dépense, la valider ou la contester (gestionnaire).
 - **Suppression (Tomefy) et corbeille (Tsimbina)** : supprimer, restaurer et supprimer définitivement (gestionnaire).
-- **Mot de passe oublié (Tomefy)** : recevoir un lien pour choisir un nouveau mot de passe.
+- **Modification d'une dépense (Tomefy)** : corriger ses dépenses ; toutes pour le gestionnaire et l'administrateur.
+- **Mot de passe oublié (Tomefy)** : recevoir un lien pour choisir un nouveau mot de passe, si le temps le permet.
 - **Tableau de bord (Tsimbina)** : total du mois, ma part, mon solde, graphique par catégorie, alerte, raccourcis.
 - **Profil (Tsimbina)** : modifier son nom, ses préférences et son mot de passe ; son e-mail si le temps le permet.
 - **Comptes et rôles (Tsimbina)** : lister les comptes, changer le rôle d'un autre compte (administrateur).

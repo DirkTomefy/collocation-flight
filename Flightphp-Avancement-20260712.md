@@ -26,12 +26,12 @@
 | 1 | Organisation du binôme | Terminé | 07-12-2026 |
 | 2 | Environnement installé | Terminé | 07-12-2026 |
 | 3 | Premier « Hello » avec Flight | Terminé | 07-12-2026 |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | En cours | 07-12-2026 (prévu) |
+| 5 | Modèle de données et base SQLite | Terminé | 07-12-2026 |
+| 6 | Première entité de bout en bout (clients) | À faire | 08-12-2026 (prévu) |
+| 7 | Authentification et rôles | En cours | 08-12-2026 (prévu) |
+| 8 | Maquettes et retours visuels | À faire | 08-12-2026 (prévu) |
+| 9 | Jalon de fin de séance | À faire | 08-12-2026 (prévu) |
 
 ---
 
@@ -79,7 +79,7 @@ Tous les deux: Contexte
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
@@ -92,6 +92,7 @@ Tous les deux: Contexte
 | Consulter les dépenses (liste, détail) et le tableau de bord | Non | Oui | Oui | Oui |
 | Ajouter une dépense | Non | Oui | Oui | Oui |
 | Commenter une dépense | Non | Oui | Oui | Oui |
+| Modifier une dépense | Non | Les siennes | Toutes | Toutes |
 | Supprimer une dépense (mise à la corbeille) | Non | Les siennes | Toutes | Toutes |
 | Valider ou contester une dépense | Non | Non | Oui | Oui |
 | Consulter la corbeille, restaurer, supprimer définitivement | Non | Non | Oui | Oui |
@@ -108,16 +109,19 @@ Tous les deux: Contexte
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+- Entités : `users`, `expenses`, `comments`, `expense_history`, `journal`.
+- Clés : `id` entier auto-incrémenté partout ; `expenses.user_id` désigne le payeur ; commentaires et historique sont effacés avec leur dépense (`ON DELETE CASCADE`).
+- Contraintes : e-mail unique, rôle, catégorie et statut limités par `CHECK`, montant en centimes supérieur à 0.
+- Suppression logique des dépenses avec `deleted_at`. `journal` n'a pas de clé étrangère : la trace reste après une suppression définitive.
 
 **Difficultés rencontrées :** …
 
@@ -127,13 +131,13 @@ Tous les deux: Contexte
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
+| Pagination | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
+| Détail | [ ] | 08-12-2026 (prévu) | ETU 1 (prévu) |
+| Page 404 pour un identifiant inexistant | [ ] | 08-12-2026 (prévu) | ETU 1 (prévu) |
+| Formulaire de création avec validation côté serveur | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
+| Modification | [ ] | 08-12-2026 (prévu) | ETU 1 (prévu) |
+| Suppression avec confirmation | [ ] | 08-12-2026 (prévu) | ETU 1 (prévu) |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -145,11 +149,11 @@ Tous les deux: Contexte
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [ ] | 07-12-2026 (prévu) | ETU 1 (prévu) |
+| Connexion avec mot de passe haché | [ ] | 07-12-2026 (prévu) | ETU 1 (prévu) |
+| Déconnexion | [ ] | 07-12-2026 (prévu) | ETU 1 (prévu) |
+| Protection des pages selon le rôle | [ ] | 07-12-2026 (prévu) | ETU 1 (prévu) |
+| Contrôle des droits sur chaque route | [ ] | 08-12-2026 (prévu) | Les deux (prévu) |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -172,7 +176,7 @@ Tous les deux: Contexte
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
+- [x] Base SQLite créée par script
 - [ ] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
@@ -185,7 +189,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 07-12-2026 | Environ 2 h | Étapes 1, 2, 3 et 5 ; droits par rôle (étape 4) ; début du code d'authentification (étape 7) | Pistes de recherche (étape 4) ; dépenses de la liste à la suppression (étape 6) ; pages d'inscription et de connexion, contrôle des rôles (étape 7) ; maquettes et messages (étape 8) ; README (étape 9) | Versions de PHP différentes entre les deux membres (résolu) |
 
 ---
 
@@ -204,6 +208,6 @@ Une ligne par séance de travail.
 
 **Difficultés principales du projet :** …
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** routes , acces à la base
 
 **Points à reprendre avec l'enseignant :** …
