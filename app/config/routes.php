@@ -1,9 +1,10 @@
 <?php
 use App\controllers\AuthController;
+use App\controllers\HomeController;
 use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
 
-Flight::route('GET /',  [AuthController::class, 'home']);
+Flight::route('GET /',  [HomeController::class, 'index']);
 
 Flight::route('GET /register',  [AuthController::class, 'showRegister']);
 Flight::route('POST /register', [AuthController::class, 'register']);

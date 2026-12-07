@@ -8,11 +8,6 @@ use Flight;
 class AuthController
 {
 
-    public function home(): void
-    {
-        view('home/index');
-    }
-
     public function showRegister(): void
     {
         if (!empty($_SESSION['user_id'])) {

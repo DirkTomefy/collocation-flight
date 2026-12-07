@@ -18,6 +18,13 @@ class UserModel
         return $role === false ? null : (string) $role;
     }
 
+    public static function findSessionUser(int $id): ?array
+    {
+        $user = Flight::db()->fetchRow('SELECT name, role FROM users WHERE id = ?', [$id]);
+
+        return ($user === null || count($user) === 0) ? null : ['name' => $user['name'], 'role' => $user['role']];
+    }
+
     public static function findByEmail(string $email)
     {
         $user = Flight::db()->fetchRow(
