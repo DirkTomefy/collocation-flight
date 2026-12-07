@@ -17,6 +17,7 @@ Flight::route('GET /hello',  [AuthController::class, 'hello']);
 Flight::group('', function () {
     Flight::route('POST /logout', [AuthController::class, 'logout']);
     Flight::route('GET /orders', [OrderController::class, 'index']);
+    Flight::route('GET /orders/new', [OrderController::class, 'create']);
     Flight::route('POST /orders', [OrderController::class, 'store']);
     Flight::route('GET /orders/@id:[0-9]+', [OrderController::class, 'show']);
 

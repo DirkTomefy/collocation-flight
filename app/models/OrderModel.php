@@ -119,6 +119,16 @@ class OrderModel
         }
     }
 
+    public static function productOptions(): array
+    {
+        $options = [];
+        foreach (Flight::db()->fetchAll('SELECT id, name, price FROM products ORDER BY name COLLATE NOCASE') as $row) {
+            $options[(int) $row['id']] = ['name' => $row['name'], 'price' => (int) $row['price']];
+        }
+
+        return $options;
+    }
+
     public static function customerOptions(): array
     {
         return Flight::db()->fetchPairs('SELECT id, name FROM customers ORDER BY name COLLATE NOCASE');
