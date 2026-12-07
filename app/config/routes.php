@@ -7,4 +7,4 @@ Flight::route('GET /login', [AuthController::class, 'showLogin']);
 Flight::route('POST /login', [AuthController::class, 'login']);
 Flight::route('GET /logout', [AuthController::class, 'logout']);
 
-
+Flight::route('GET /hello',  [AuthController::class, 'hello']);
