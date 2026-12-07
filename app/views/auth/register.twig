@@ -9,7 +9,6 @@
     </nav>
 {% endblock %}
 
-{# name, libellé, type, autocomplete, exemple, valeur à réafficher (jamais un mot de passe) #}
 {% set fields = [
     ['name', 'Nom', 'text', 'name', 'Camille Rakoto', old.name|default('')],
     ['email', 'E-mail', 'email', 'email', 'camille@exemple.com', old.email|default('')],

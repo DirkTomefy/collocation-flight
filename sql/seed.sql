@@ -1,4 +1,3 @@
--- Données de démonstration. Mot de passe de tous les comptes : coloc123
 PRAGMA foreign_keys = ON;
 
 INSERT INTO users (id, name, email, password_hash, role) VALUES

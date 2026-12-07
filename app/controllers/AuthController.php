@@ -8,8 +8,18 @@ use Flight;
 class AuthController
 {
 
+    public function home(): void
+    {
+        view('home/index');
+    }
+
     public function showRegister(): void
     {
+        if (!empty($_SESSION['user_id'])) {
+            Flight::redirect('/');
+            return;
+        }
+
         view('auth/register', ['errors' => [], 'old' => []]);
     }
     public function hello():void{
@@ -17,17 +27,14 @@ class AuthController
     }
     public function register(): void
     {
-        $data = Flight::request()->data;
-
-        $name     = trim((string) ($data['name'] ?? ''));
-        $email    = trim((string) ($data['email'] ?? ''));
-        $password = (string) ($data['password'] ?? '');
-        $confirm  = (string) ($data['password_confirm'] ?? '');
+        $name     = trim(input('name'));
+        $email    = trim(input('email'));
+        $password = input('password');
+        $confirm  = input('password_confirm');
 
         $result = UserModel::register($name, $email, $password, $confirm);
 
         if (!$result['errors']) {
-            // TODO J1-14F : flash('Compte créé, vous pouvez vous connecter.')
             Flight::redirect('/login');
             return;
         }
@@ -35,10 +42,9 @@ class AuthController
         Flight::response()->status(422);
         view('auth/register', [
             'errors' => $result['errors'],
-            'old'    => ['name' => $name, 'email' => $email], // jamais le mot de passe
+            'old'    => ['name' => $name, 'email' => $email],
         ]);
     }
-
 
     public function showLogin(): void
     {
@@ -55,14 +61,12 @@ class AuthController
 
    public function login(): void
     {
-        $data     = Flight::request()->data;
-        $email    = trim((string) ($data['email'] ?? ''));
-        $password = (string) ($data['password'] ?? '');
- 
+        $email    = trim(input('email'));
+        $password = input('password');
+
         $user = UserModel::authenticate($email, $password);
  
         if ($user === null) {
-            // Même statut et même message dans tous les cas : ne révèle pas si le compte existe.
             Flight::response()->status(401);
             view('auth/login', [
                 'error'   => 'E-mail ou mot de passe incorrect. Après 5 échecs, le compte est bloqué 15 minutes.',
@@ -79,7 +83,6 @@ class AuthController
  
         Flight::redirect('/');
     }
-
 
     public function logout(): void
     {

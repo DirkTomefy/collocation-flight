@@ -34,9 +34,6 @@ class UserModel
     }
 
   
-    /**
-     * @return array{errors: array<string,string>, id: ?int}  errors vide = compte créé
-     */
     public static function register(string $name, string $email, string $password, string $confirm): array
     {
         $errors = self::validateRegistration($name, $email, $password, $confirm);
@@ -57,7 +54,6 @@ class UserModel
         return ['errors' => [], 'id' => $id];
     }
 
-    /** @return array<string,string> message par champ (vide si tout est valide) */
     public static function validateRegistration(string $name, string $email, string $password, string $confirm): array
     {
         $name  = trim($name);
@@ -76,7 +72,7 @@ class UserModel
 
         if (strlen($password) < 8) {
             $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
-        } elseif (strlen($password) > 72) { // limite de bcrypt
+        } elseif (strlen($password) > 72) {
             $errors['password'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
         } elseif ($password !== $confirm) {
             $errors['password_confirm'] = 'Les deux mots de passe ne correspondent pas.';
@@ -84,7 +80,6 @@ class UserModel
 
         return $errors;
     }
-
 
    public static function authenticate(string $email, string $password)
     {
@@ -97,23 +92,16 @@ class UserModel
  
         $id = (int) $user['id'];
  
-        if (!empty($user['locked_until'])) {
-            if ($user['locked_until'] > self::now()) {
-                password_verify($password, self::DUMMY_HASH);
-                return null;
-            }
-            self::clearFailures($id);
-            $user['failed_attempts'] = 0;
+        if (!self::reserveAttempt($id)) {
+            password_verify($password, self::DUMMY_HASH);
+            return null;
         }
  
         if (password_verify($password, (string) $user['password_hash'])) {
-            if ((int) $user['failed_attempts'] > 0 || !empty($user['locked_until'])) {
-                self::clearFailures($id);
-            }
+            self::clearFailures($id);
             return $user;
         }
  
-        self::recordFailure($id, (int) $user['failed_attempts']);
         return null;
     }
 
@@ -128,23 +116,25 @@ class UserModel
         return mb_strtolower(trim($email));
     }
 
-   private static function recordFailure(int $userId, int $previousAttempts): void
+    private static function reserveAttempt(int $userId): bool
     {
-        $attempts = $previousAttempts + 1;
-        $data     = ['failed_attempts' => $attempts];
- 
-        if ($attempts >= self::MAX_ATTEMPTS) {
-            $data['locked_until'] = gmdate('Y-m-d H:i:s', time() + self::LOCK_MINUTES * 60);
-        }
- 
-        Flight::db()->update('users', $data, 'id = ?', [$userId]);
+        $lockUntil = gmdate('Y-m-d H:i:s', time() + self::LOCK_MINUTES * 60);
+
+        $statement = Flight::db()->runQuery(
+            'UPDATE users SET
+                failed_attempts = CASE WHEN locked_until IS NULL THEN failed_attempts + 1 ELSE 1 END,
+                locked_until    = CASE WHEN locked_until IS NULL AND failed_attempts + 1 >= CAST(? AS INTEGER) THEN ? ELSE NULL END
+             WHERE id = ? AND (locked_until IS NULL OR locked_until <= ?)',
+            [self::MAX_ATTEMPTS, $lockUntil, $userId, self::now()]
+        );
+
+        return $statement->rowCount() === 1;
     }
  
     private static function clearFailures(int $userId): void
     {
         Flight::db()->update('users', ['failed_attempts' => 0, 'locked_until' => null], 'id = ?', [$userId]);
     }
-
 
    
     public static function lockMinutesLeft(string $email): int

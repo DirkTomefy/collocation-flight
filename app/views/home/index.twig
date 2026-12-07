@@ -1,0 +1,17 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Accueil - CollocationFlight{% endblock %}
+
+{% block menu %}
+    {% if not current_user %}
+        <nav class="d-flex app-links" aria-label="Menu principal">
+            <a href="/login">Connexion</a>
+            <a href="/register">Inscription</a>
+        </nav>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <h1>Accueil</h1>
+    <p>{% if current_user %}Bonjour {{ current_user }}.{% else %}Connectez-vous pour gérer la colocation.{% endif %}</p>
+{% endblock %}
