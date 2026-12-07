@@ -1,0 +1,11 @@
+- **Compte (Tomefy)** : s'inscrire, se connecter, se déconnecter.
+- **Accès et navigation (Tomefy)** : pages protégées, menu selon le rôle, fil d'Ariane, page d'accueil, pages 404 et 500.
+- **Liste des dépenses (Tsimbina)** : consulter, rechercher, filtrer par catégorie, mois et payeur, trier, paginer, voir le total.
+- **Ajout d'une dépense (Tsimbina)** : libellé, montant, catégorie, date, note facultative.
+- **Retour utilisateur (Tsimbina)** : messages de succès et d'erreur, message de liste vide, état d'envoi.
+- **Détail d'une dépense (Tomefy)** : informations, part de chacun, commentaires, historique, retour à la liste.
+- **Suivi (Tomefy)** : commenter une dépense, la valider ou la contester.
+- **Suppression (Tomefy) et corbeille (Tsimbina)** : supprimer, restaurer, supprimer définitivement.
+- **Mot de passe oublié (Tomefy)** : recevoir un lien pour choisir un nouveau mot de passe.
+- **Tableau de bord (Tsimbina)** : total du mois, ma part, mon solde, graphique par catégorie, alerte, raccourcis.
+- **Profil (Tsimbina)** : modifier son nom, ses préférences, son mot de passe et son e-mail.
