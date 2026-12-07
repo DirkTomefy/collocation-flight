@@ -1,5 +1,11 @@
 PRAGMA foreign_keys = ON;
 
+-- Comptes de démonstration (développement seulement)
+-- E-mail             Mot de passe   Rôle
+-- admin@coloc.mg     coloc123       admin
+-- gestion@coloc.mg   coloc123       gestionnaire
+-- membre1@coloc.mg   coloc123       user
+-- membre2@coloc.mg   coloc123       user
 INSERT INTO users (id, name, email, password_hash, role) VALUES
   (1, 'Admin', 'admin@coloc.mg', '$2y$12$3RSp3Dfp0Xzl6RfEaJoxrOGwSacYfToxws4gOZfHMAP5n3DwgX4/C', 'admin'),
   (2, 'Gestionnaire', 'gestion@coloc.mg', '$2y$12$3RSp3Dfp0Xzl6RfEaJoxrOGwSacYfToxws4gOZfHMAP5n3DwgX4/C', 'gestionnaire'),
