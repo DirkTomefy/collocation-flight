@@ -9,7 +9,7 @@ class OrderModel
 {
     public const STATUSES = ['en_cours', 'livree', 'payee', 'annulee'];
 
-    private const SORTS = [
+    public const SORTS = [
         'date'     => 'o.created_at',
         'customer' => 'c.name COLLATE NOCASE',
         'status'   => 'o.status',
@@ -76,19 +76,19 @@ class OrderModel
         return [$where, array_values($values)];
     }
 
-    private static function status(mixed $value): ?string
+    public static function status(mixed $value): ?string
     {
         return in_array($value, self::STATUSES, true) ? $value : null;
     }
 
-    private static function id(mixed $value): ?int
+    public static function id(mixed $value): ?int
     {
         $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
         return $id === false ? null : $id;
     }
 
-    private static function date(mixed $value): ?string
+    public static function date(mixed $value): ?string
     {
         if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value)) {
             return null;

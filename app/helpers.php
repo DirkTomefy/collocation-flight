@@ -20,6 +20,12 @@ function input(string $key): string
     return is_string($value) ? $value : '';
 }
 
+function query(string $key): string
+{
+    $value = Flight::request()->query[$key] ?? '';
+    return is_string($value) ? $value : '';
+}
+
 function csrf_token(): string
 {
     return \App\middlewares\CsrfMiddleware::token();
