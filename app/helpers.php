@@ -20,7 +20,7 @@ function csrf_field(): string
 /*
 !Remarque pour tsimbina voici comment on l'utilise :
 <form method="post" action="/expenses">
-  <?= csrf_field() ?>
+  {{ csrf_field() }}
   ...
 </form>
 */

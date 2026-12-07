@@ -47,7 +47,7 @@ sqlite3 storage/database.sqlite < sql/schema.sql
 sqlite3 storage/database.sqlite < sql/seed.sql
 ```
 
-Les mots de passe de `seed.sql` sont factices : les comptes de démonstration ne permettent pas encore de se connecter.
+Comptes de démonstration (mot de passe `coloc123`) : `admin@coloc.mg`, `gestion@coloc.mg`, `membre1@coloc.mg`. La page de connexion reste à créer.
 
 ### Lancer le serveur
 
