@@ -78,7 +78,7 @@ Tous les deux: Contexte
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
@@ -86,7 +86,17 @@ Tous les deux: Contexte
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Voir la page d'accueil | Oui | Oui | Oui | Oui |
+| S'inscrire, se connecter, réinitialiser un mot de passe oublié | Oui | Non | Non | Non |
+| Se déconnecter, modifier son profil et son mot de passe | Non | Oui | Oui | Oui |
+| Consulter les dépenses (liste, détail) et le tableau de bord | Non | Oui | Oui | Oui |
+| Ajouter une dépense | Non | Oui | Oui | Oui |
+| Commenter une dépense | Non | Oui | Oui | Oui |
+| Supprimer une dépense (mise à la corbeille) | Non | Les siennes | Toutes | Toutes |
+| Valider ou contester une dépense | Non | Non | Oui | Oui |
+| Consulter la corbeille, restaurer, supprimer définitivement | Non | Non | Oui | Oui |
+| Consulter la liste des comptes | Non | Non | Non | Oui |
+| Changer le rôle d'un autre compte | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
 
