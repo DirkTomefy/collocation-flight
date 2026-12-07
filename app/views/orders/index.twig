@@ -8,7 +8,10 @@
     {% set active = filters|filter(value => value != '') %}
     {% set params = active|merge({ sort: sort, direction: direction }) %}
 
-    <h1 class="app-title">Commandes</h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="app-title mb-0">Commandes</h1>
+        <a href="/orders/new" class="btn btn-dark btn-sm ms-auto">Nouvelle commande</a>
+    </div>
 
     <form method="get" action="/orders" class="app-filters">
         <input type="hidden" name="sort" value="{{ sort }}">
