@@ -2,13 +2,6 @@
 
 {% block title %}Inscription - CollocationFlight{% endblock %}
 
-{% block menu %}
-    <nav class="d-flex app-links" aria-label="Menu principal">
-        <a href="/login">Connexion</a>
-        <a href="/register" class="active" aria-current="page">Inscription</a>
-    </nav>
-{% endblock %}
-
 {% set fields = [
     ['name', 'Nom', 'text', 'name', 'Camille Rakoto', old.name|default('')],
     ['email', 'E-mail', 'email', 'email', 'camille@exemple.com', old.email|default('')],
