@@ -1,0 +1,22 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Supprimer la commande n° {{ order.id }} - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="card app-card mx-auto">
+        <div class="card-body">
+            <h1>Supprimer la commande n° {{ order.id }} ?</h1>
+            <p>
+                Colocataire : {{ order.customer_name }}.
+                {{ order.lines|length }} ligne{{ order.lines|length > 1 ? 's' }},
+                total {{ order.total|number_format(0, ',', ' ') }} Ar.
+            </p>
+            <p class="app-flash app-flash-warning">La commande et ses lignes seront effacées. Cette action est définitive.</p>
+            <form method="post" action="/orders/{{ order.id }}/delete" class="d-flex gap-2">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                <a href="/orders/{{ order.id }}" class="btn btn-outline-dark btn-sm">Annuler</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

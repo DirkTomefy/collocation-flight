@@ -57,6 +57,7 @@ class OrderController
             'order'             => $order,
             'statuses'          => OrderModel::STATUSES,
             'can_change_status' => $this->canChangeStatus((int) $order['user_id']),
+            'can_delete'        => AuthMiddleware::currentRole() !== 'user',
             'breadcrumb' => [
                 ['label' => 'Accueil', 'url' => '/'],
                 ['label' => 'Commandes', 'url' => '/orders'],
@@ -113,6 +114,40 @@ class OrderController
 
         OrderModel::updateStatus($orderId, $status);
         Flight::redirect('/orders/' . $orderId);
+    }
+
+    public function confirmDelete(string $id): void
+    {
+        $orderId = OrderModel::id($id);
+        $order = $orderId === null ? null : OrderModel::findWithLines($orderId);
+
+        if ($order === null) {
+            Flight::notFound();
+            return;
+        }
+
+        view('orders/delete', [
+            'order'      => $order,
+            'breadcrumb' => [
+                ['label' => 'Accueil', 'url' => '/'],
+                ['label' => 'Commandes', 'url' => '/orders'],
+                ['label' => 'Commande n° ' . $order['id'], 'url' => '/orders/' . $order['id']],
+                ['label' => 'Supprimer', 'url' => null],
+            ],
+        ]);
+    }
+
+    public function destroy(string $id): void
+    {
+        $orderId = OrderModel::id($id);
+
+        if ($orderId === null || OrderModel::findOwnerId($orderId) === null) {
+            Flight::notFound();
+            return;
+        }
+
+        OrderModel::delete($orderId);
+        Flight::redirect('/orders');
     }
 
     private function canChangeStatus(int $ownerId): bool
