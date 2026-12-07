@@ -96,7 +96,8 @@ Tous les deux: Contexte
 | Supprimer une dépense (mise à la corbeille) | Non | Les siennes | Toutes | Toutes |
 | Valider ou contester une dépense | Non | Non | Oui | Oui |
 | Consulter la corbeille, restaurer, supprimer définitivement | Non | Non | Oui | Oui |
-| Consulter la liste des comptes | Non | Non | Non | Oui |
+| Consulter la liste et la fiche des colocataires | Non | Non | Non | Oui |
+| Créer, modifier, supprimer un colocataire | Non | Non | Non | Oui |
 | Changer le rôle d'un autre compte | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
@@ -131,13 +132,13 @@ Tous les deux: Contexte
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
-| Pagination | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
-| Détail | [ ] | 08-12-2026 (prévu) | ETU 1 (prévu) |
-| Page 404 pour un identifiant inexistant | [ ] | 08-12-2026 (prévu) | ETU 1 (prévu) |
-| Formulaire de création avec validation côté serveur | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
-| Modification | [ ] | 08-12-2026 (prévu) | ETU 1 (prévu) |
-| Suppression avec confirmation | [ ] | 08-12-2026 (prévu) | ETU 1 (prévu) |
+| Liste | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
+| Pagination | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
+| Détail | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
+| Page 404 pour un identifiant inexistant | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
+| Formulaire de création avec validation côté serveur | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
+| Modification | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
+| Suppression avec confirmation | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -189,7 +190,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 07-12-2026 | Environ 2 h | Étapes 1, 2, 3 et 5 ; droits par rôle (étape 4) ; début du code d'authentification (étape 7) | Pistes de recherche (étape 4) ; dépenses de la liste à la suppression (étape 6) ; pages d'inscription et de connexion, contrôle des rôles (étape 7) ; maquettes et messages (étape 8) ; README (étape 9) | Versions de PHP différentes entre les deux membres (résolu) |
+| 07-12-2026 | Environ 2 h | Étapes 1, 2, 3 et 5 ; droits par rôle (étape 4) ; début du code d'authentification (étape 7) | Pistes de recherche (étape 4) ; clients (colocataires) de la liste à la suppression (étape 6) ; pages d'inscription et de connexion, contrôle des rôles (étape 7) ; maquettes et messages (étape 8) ; README (étape 9) | Versions de PHP différentes entre les deux membres (résolu) |
 
 ---
 
