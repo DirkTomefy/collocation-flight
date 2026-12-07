@@ -54,7 +54,9 @@ class OrderController
         }
 
         view('orders/show', [
-            'order'      => $order,
+            'order'             => $order,
+            'statuses'          => OrderModel::STATUSES,
+            'can_change_status' => $this->canChangeStatus((int) $order['user_id']),
             'breadcrumb' => [
                 ['label' => 'Accueil', 'url' => '/'],
                 ['label' => 'Commandes', 'url' => '/orders'],
@@ -98,7 +100,7 @@ class OrderController
             return;
         }
 
-        if (AuthMiddleware::currentRole() === 'user' && $ownerId !== (int) $_SESSION['user_id']) {
+        if (!$this->canChangeStatus($ownerId)) {
             Flight::halt(403, twig()->render('errors/403.twig', [
                 'message' => 'Vous ne pouvez changer que vos commandes.',
             ]));
@@ -111,6 +113,11 @@ class OrderController
 
         OrderModel::updateStatus($orderId, $status);
         Flight::redirect('/orders/' . $orderId);
+    }
+
+    private function canChangeStatus(int $ownerId): bool
+    {
+        return AuthMiddleware::currentRole() !== 'user' || $ownerId === (int) $_SESSION['user_id'];
     }
 
     private function renderForm(string $customerId, array $lines, array $errors): void

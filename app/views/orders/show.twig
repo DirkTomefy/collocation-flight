@@ -18,6 +18,21 @@
         <dd>{{ order.created_at|date('d/m/Y') }}</dd>
     </dl>
 
+    {% if can_change_status %}
+        <form method="post" action="/orders/{{ order.id }}/status" class="app-filters">
+            {{ csrf_field() }}
+            <label for="status">Statut
+                <select id="status" name="status" class="form-select form-select-sm">
+                    {% set labels = { en_cours: 'En cours', livree: 'Livrée', payee: 'Payée', annulee: 'Annulée' } %}
+                    {% for status in statuses %}
+                        <option value="{{ status }}"{% if order.status == status %} selected{% endif %}>{{ labels[status] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="btn btn-dark btn-sm">Changer</button>
+        </form>
+    {% endif %}
+
     {% if order.lines is empty %}
         <p class="app-empty">Aucune ligne</p>
     {% else %}
