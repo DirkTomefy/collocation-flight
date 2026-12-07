@@ -1,5 +1,7 @@
 body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 1rem; }
 nav { margin-bottom: 1rem; }
+h1 { font-size: 1.5rem; }
+button { padding: .5rem 1rem; cursor: pointer; }
 
 
 .form-group { margin-bottom: 1rem; }
