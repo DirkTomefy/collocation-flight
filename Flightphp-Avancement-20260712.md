@@ -23,8 +23,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
+| 1 | Organisation du binôme | Terminé | 07-12-2026 |
+| 2 | Environnement installé | En cours | … |
 | 3 | Premier « Hello » avec Flight | À faire | … |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
@@ -43,7 +43,9 @@
 - [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
-
+ETU 3948: nom projet,depot
+ETU 3911:.gitignore,regles de travail
+Tous les deux: Contexte
 **Difficultés rencontrées :** Aucun 
 
 ---
