@@ -13,7 +13,7 @@ Flight::register('db', \flight\database\SimplePdo::class, [ $config['db']['dsn']
     $db->exec('PRAGMA foreign_keys = ON');
 });
 
-Flight::set('flight.views.path', __DIR__ . '/../app/views');
+require __DIR__ . '/../app/config/twig.php';
 Flight::set('flight.log_errors', true);
 
 Flight::before('start', [CsrfMiddleware::class, 'handle']);

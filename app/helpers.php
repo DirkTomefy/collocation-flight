@@ -1,8 +1,8 @@
 <?php
+// Affiche app/views/<name>.twig.
 function view(string $name, array $data = []): void
 {
-    Flight::render($name, $data, 'content');
-    Flight::render('layout', $data);        
+    echo Flight::view()->render($name . '.twig', $data);
 }
 
 function csrf_token(): string
