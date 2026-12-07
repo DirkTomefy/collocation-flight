@@ -11,6 +11,13 @@ class UserModel
     private const MAX_ATTEMPTS = 5;  
     private const LOCK_MINUTES = 15;  
     
+    public static function findRole(int $id): ?string
+    {
+        $role = Flight::db()->fetchField('SELECT role FROM users WHERE id = ?', [$id]);
+
+        return $role === false ? null : (string) $role;
+    }
+
     public static function findByEmail(string $email)
     {
         $user = Flight::db()->fetchRow(
