@@ -87,3 +87,6 @@ button { padding: .5rem 1rem; cursor: pointer; }
 .app-order-form .invalid-feedback { font-size: 11px; color: #b00020; }
 .app-line { margin-bottom: 8px; }
 .app-order-total { font-size: 15px; }
+
+.app-card .btn-danger { --bs-btn-bg: #b00020; --bs-btn-border-color: #b00020; --bs-btn-hover-bg: #8c0019; --bs-btn-hover-border-color: #8c0019; }
+.app-card .btn-outline-dark { --bs-btn-bg: #fff; --bs-btn-border-color: #808080; }
