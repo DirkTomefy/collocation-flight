@@ -1,0 +1,39 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Connexion - CollocationFlight{% endblock %}
+
+{% block menu %}
+    <nav class="d-flex app-links" aria-label="Menu principal">
+        <a href="/login" class="active" aria-current="page">Connexion</a>
+        <a href="/register">Inscription</a>
+    </nav>
+{% endblock %}
+
+{% block content %}
+    <div class="card app-card app-card-login mx-auto">
+        <div class="card-body">
+            <h1>Connexion</h1>
+            {% if expired %}
+                <div class="app-flash app-flash-warning" role="status">Session expirée après 30 minutes d'inactivité. Reconnectez-vous.</div>
+            {% endif %}
+            {% if error %}
+                <div class="app-flash app-flash-error" role="alert">✕ {{ error }}</div>
+            {% endif %}
+            <form method="post" action="/login">
+                {{ csrf_field() }}
+                <div class="mb-field">
+                    <label for="email" class="form-label">E-mail</label>
+                    <input id="email" name="email" type="email" autocomplete="username" required
+                           placeholder="vous@exemple.com" value="{{ old.email|default('') }}" class="form-control">
+                </div>
+                <div class="mb-field">
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required
+                           placeholder="••••••••" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-dark">Se connecter</button>
+            </form>
+            <p class="app-card-foot">Pas de compte ? <a href="/register">S'inscrire</a></p>
+        </div>
+    </div>
+{% endblock %}

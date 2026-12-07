@@ -118,6 +118,11 @@ class UserModel
     }
 
   
+    private static function now(): string
+    {
+        return gmdate('Y-m-d H:i:s');
+    }
+
     static function normalizeEmail(string $email): string
     {
         return mb_strtolower(trim($email));

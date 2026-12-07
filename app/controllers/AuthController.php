@@ -62,13 +62,10 @@ class AuthController
         $user = UserModel::authenticate($email, $password);
  
         if ($user === null) {
-            $minutes = UserModel::lockMinutesLeft($email);
- 
-            Flight::response()->status($minutes > 0 ? 429 : 401);
+            // Même statut et même message dans tous les cas : ne révèle pas si le compte existe.
+            Flight::response()->status(401);
             view('auth/login', [
-                'error'   => $minutes > 0
-                    ? 'Trop de tentatives : compte bloqué. Réessayez dans ' . $minutes . ' minute' . ($minutes > 1 ? 's' : '') . '.'
-                    : 'E-mail ou mot de passe incorrect.', 
+                'error'   => 'E-mail ou mot de passe incorrect. Après 5 échecs, le compte est bloqué 15 minutes.',
                 'old'     => ['email' => $email],
                 'expired' => false,
             ]);
