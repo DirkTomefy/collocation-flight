@@ -119,6 +119,18 @@ class OrderModel
         }
     }
 
+    public static function findOwnerId(int $id): ?int
+    {
+        $row = Flight::db()->fetchRow('SELECT user_id FROM orders WHERE id = ?', [$id]);
+
+        return $row === null ? null : (int) $row['user_id'];
+    }
+
+    public static function updateStatus(int $id, string $status): void
+    {
+        Flight::db()->update('orders', ['status' => $status, 'updated_at' => gmdate('Y-m-d H:i:s')], 'id = ?', [$id]);
+    }
+
     public static function productOptions(): array
     {
         $options = [];
