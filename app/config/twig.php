@@ -5,5 +5,8 @@ Flight::register('view', \Twig\Environment::class, [
 ], function (\Twig\Environment $twig) {
     $twig->addFunction(new \Twig\TwigFunction('csrf_field', 'csrf_field', ['is_safe' => ['html']]));
 
-    $twig->addGlobal('current_user', empty($_SESSION['user_id']) ? null : $_SESSION['user_name']);
+    $twig->addGlobal('current_user', empty($_SESSION['user_id'])
+        ? null
+        : \App\models\UserModel::findSessionUser((int) $_SESSION['user_id']));
+    $twig->addGlobal('current_path', parse_url(Flight::request()->url, PHP_URL_PATH) ?: '/');
 });

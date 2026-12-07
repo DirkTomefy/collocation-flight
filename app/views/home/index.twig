@@ -13,5 +13,5 @@
 
 {% block content %}
     <h1>Accueil</h1>
-    <p>{% if current_user %}Bonjour {{ current_user }}.{% else %}Connectez-vous pour gérer la colocation.{% endif %}</p>
+    <p>{% if current_user %}Bonjour {{ current_user.name }}.{% else %}Connectez-vous pour gérer la colocation.{% endif %}</p>
 {% endblock %}
