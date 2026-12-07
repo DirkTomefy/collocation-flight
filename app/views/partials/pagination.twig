@@ -1,0 +1,29 @@
+{% if pages > 1 %}
+    <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm app-pagination">
+            <li class="page-item{% if page == 1 %} disabled{% endif %}">
+                {% if page == 1 %}
+                    <span class="page-link">Précédent</span>
+                {% else %}
+                    <a class="page-link" rel="prev" href="{{ path }}?{{ params|merge({ page: page - 1 })|url_encode }}">Précédent</a>
+                {% endif %}
+            </li>
+            {% for number in 1..pages %}
+                {% if number == 1 or number == pages or (number - page)|abs <= 2 %}
+                    <li class="page-item{% if number == page %} active{% endif %}">
+                        <a class="page-link" href="{{ path }}?{{ params|merge({ page: number })|url_encode }}"{% if number == page %} aria-current="page"{% endif %}>{{ number }}</a>
+                    </li>
+                {% elseif (number - page)|abs == 3 %}
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+            {% endfor %}
+            <li class="page-item{% if page == pages %} disabled{% endif %}">
+                {% if page == pages %}
+                    <span class="page-link">Suivant</span>
+                {% else %}
+                    <a class="page-link" rel="next" href="{{ path }}?{{ params|merge({ page: page + 1 })|url_encode }}">Suivant</a>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+{% endif %}
