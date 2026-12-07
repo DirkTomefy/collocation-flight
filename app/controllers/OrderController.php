@@ -2,6 +2,7 @@
 
 namespace App\controllers;
 
+use App\middlewares\AuthMiddleware;
 use App\models\OrderModel;
 use Flight;
 use InvalidArgumentException;
@@ -85,6 +86,31 @@ class OrderController
 
         Flight::response()->status(422);
         $this->renderForm(input('customer_id'), $lines, $errors);
+    }
+
+    public function updateStatus(string $id): void
+    {
+        $orderId = OrderModel::id($id);
+        $ownerId = $orderId === null ? null : OrderModel::findOwnerId($orderId);
+
+        if ($ownerId === null) {
+            Flight::notFound();
+            return;
+        }
+
+        if (AuthMiddleware::currentRole() === 'user' && $ownerId !== (int) $_SESSION['user_id']) {
+            Flight::halt(403, twig()->render('errors/403.twig', [
+                'message' => 'Vous ne pouvez changer que vos commandes.',
+            ]));
+        }
+
+        $status = OrderModel::status(input('status'));
+        if ($status === null) {
+            Flight::halt(422, 'Statut inconnu.');
+        }
+
+        OrderModel::updateStatus($orderId, $status);
+        Flight::redirect('/orders/' . $orderId);
     }
 
     private function renderForm(string $customerId, array $lines, array $errors): void
