@@ -23,6 +23,8 @@ Flight::group('', function () {
     Flight::route('GET /orders/@id:[0-9]+', [OrderController::class, 'show']);
 
     Flight::group('', function () {
+        Flight::route('GET /orders/@id:[0-9]+/delete', [OrderController::class, 'confirmDelete']);
+        Flight::route('POST /orders/@id:[0-9]+/delete', [OrderController::class, 'destroy']);
     }, [new RoleMiddleware('gestionnaire')]);
 
     Flight::group('', function () {

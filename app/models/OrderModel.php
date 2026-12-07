@@ -131,6 +131,11 @@ class OrderModel
         Flight::db()->update('orders', ['status' => $status, 'updated_at' => gmdate('Y-m-d H:i:s')], 'id = ?', [$id]);
     }
 
+    public static function delete(int $id): void
+    {
+        Flight::db()->delete('orders', 'id = ?', [$id]);
+    }
+
     public static function productOptions(): array
     {
         $options = [];
