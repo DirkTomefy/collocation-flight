@@ -175,7 +175,7 @@ Tous les deux: Contexte
 ## Étape 9 : Jalon de fin de séance
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
+- [x] `README` expliquant comment installer et lancer le projet
 - [x] Base SQLite créée par script
 - [ ] Liste des clients affichée depuis la base
 
