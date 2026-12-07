@@ -24,8 +24,8 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Organisation du binôme | Terminé | 07-12-2026 |
-| 2 | Environnement installé | En cours | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
+| 2 | Environnement installé | Terminé | 07-12-2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07-12-2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
@@ -63,14 +63,16 @@ Tous les deux: Contexte
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+1. **Navigateur** : il envoie une requête HTTP (exemple : `GET /hello`) au serveur PHP, qui exécute `public/index.php`
+2. **Route** : Flight compare la méthode et l'URL aux routes de `app/config/routes.php`, puis appelle le contrôleur associé 
+3. **Réponse** : le contrôleur passe ses données à une vue qui produit le HTML ; Flight le renvoie avec un code de statut (200, ou 404 si aucune route ne correspond) et le navigateur affiche la page.
 
 ---
 

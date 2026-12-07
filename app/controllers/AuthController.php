@@ -12,7 +12,9 @@ class AuthController
     {
         view('auth/register', ['errors' => [], 'old' => []]);
     }
-
+    public function hello():void{
+        view('hello');
+    }
     public function register(): void
     {
         $data = Flight::request()->data;
