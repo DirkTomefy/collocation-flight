@@ -4,6 +4,7 @@ namespace App\models;
 
 use DateTimeImmutable;
 use Flight;
+use InvalidArgumentException;
 
 class OrderModel
 {
@@ -79,6 +80,43 @@ class OrderModel
             'unit_price'   => (int) $row['unit_price'],
             'amount'       => (int) $row['quantity'] * (int) $row['unit_price'],
         ];
+    }
+
+    public static function insert(int $customerId, int $userId, array $lines): int
+    {
+        if ($lines === []) {
+            throw new InvalidArgumentException('Une commande a au moins une ligne.');
+        }
+
+        return Flight::db()->transaction(function ($db) use ($customerId, $userId, $lines) {
+            $orderId = (int) $db->insert('orders', ['customer_id' => $customerId, 'user_id' => $userId]);
+
+            foreach ($lines as $line) {
+                self::insertLine($orderId, $line);
+            }
+
+            return $orderId;
+        });
+    }
+
+    private static function insertLine(int $orderId, mixed $line): void
+    {
+        $productId = self::id($line['product_id'] ?? null);
+        $quantity  = self::id($line['quantity'] ?? null);
+
+        if ($productId === null || $quantity === null) {
+            throw new InvalidArgumentException('Produit ou quantité invalide.');
+        }
+
+        $statement = Flight::db()->runQuery(
+            'INSERT INTO order_lines (order_id, product_id, quantity, unit_price)
+             SELECT ?, id, ?, price FROM products WHERE id = ?',
+            [$orderId, $quantity, $productId]
+        );
+
+        if ($statement->rowCount() !== 1) {
+            throw new InvalidArgumentException('Produit inconnu.');
+        }
     }
 
     public static function customerOptions(): array
