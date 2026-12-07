@@ -22,7 +22,7 @@ class RoleMiddleware
 
         if ((self::LEVELS[$role] ?? 0) < self::LEVELS[$this->minimum]) {
             Flight::halt(403, Flight::view()->render('errors/403.twig', [
-                'message' => "Vous n'avez pas les droits pour cette action.",
+                'message' => "Vous n'avez pas le droit d'ouvrir cette page.",
             ]));
         }
     }

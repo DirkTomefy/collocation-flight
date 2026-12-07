@@ -3,7 +3,10 @@
 {% block title %}Accès refusé - CollocationFlight{% endblock %}
 
 {% block content %}
-    <h1>Accès refusé</h1>
-    <p>{{ message|default('Session expirée ou jeton CSRF invalide. Rechargez la page et réessayez.') }}</p>
-    <p><a href="/">Retour à l'accueil</a></p>
+    <div class="app-error">
+        <p class="app-error-code" aria-hidden="true">403</p>
+        <h1>Accès refusé</h1>
+        <p class="app-error-text">{{ message|default('Session expirée ou jeton CSRF invalide. Rechargez la page et réessayez.') }}</p>
+        <a href="/" class="btn btn-dark">Retour à l'accueil</a>
+    </div>
 {% endblock %}
