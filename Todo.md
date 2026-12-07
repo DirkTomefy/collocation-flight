@@ -35,30 +35,31 @@ En base, `role` vaut `user`, `gestionnaire` ou `admin`. Le visiteur n'a pas de c
 | Supprimer une dépense (mise à la corbeille) | Non | Les siennes | Toutes | Toutes |
 | Valider ou contester une dépense | Non | Non | Oui | Oui |
 | Consulter la corbeille, restaurer, supprimer définitivement | Non | Non | Oui | Oui |
-| Consulter la liste des comptes | Non | Non | Non | Oui |
+| Consulter la liste et la fiche des colocataires | Non | Non | Non | Oui |
+| Créer, modifier, supprimer un colocataire | Non | Non | Non | Oui |
 | Changer le rôle d'un autre compte | Non | Non | Non | Oui |
 
 ## Correspondance avec le suivi d'avancement
 
-Le fichier `Flightphp-Avancement-20260712.md` fait référence : cette todo-list suit ses étapes. Dans notre contexte, l'entité « clients » de l'étape 6 est la **dépense**. Jour 1 = 07-12-2026, jour 2 = 08-12-2026.
+Le fichier `Flightphp-Avancement-20260712.md` fait référence : cette todo-list suit ses étapes. Dans notre contexte, l'entité « clients » des étapes 6 et 9 est le **colocataire** (table `users`) : un colocataire a des dépenses comme un client a des commandes. Jour 1 = 07-12-2026, jour 2 = 08-12-2026.
 
 | Étape du suivi | Tâches |
 |---|---|
 | 3. Premier « Hello » | J1-01 |
 | 4. Cahier des charges et pistes de recherche | J1-20, J2-16 |
 | 5. Modèle de données et base SQLite | J1-10, J1-11, J1-12, J1-13 |
-| 6. Liste | J1-15, J1-16 |
-| 6. Pagination | J1-17 |
-| 6. Détail, page 404 pour un identifiant inexistant | J2-03, J2-04 |
-| 6. Formulaire de création avec validation côté serveur | J1-18, J1-19 |
-| 6. Modification | J2-18 |
-| 6. Suppression avec confirmation | J2-01 |
+| 6. Liste | J2-17 |
+| 6. Pagination | J2-17 |
+| 6. Détail, page 404 pour un identifiant inexistant | J2-17 |
+| 6. Formulaire de création avec validation côté serveur | J2-20 |
+| 6. Modification | J2-20 |
+| 6. Suppression avec confirmation | J2-21 |
 | 7. Inscription, connexion, déconnexion | J1-04, J1-05 |
 | 7. Protection des pages selon le rôle | J1-07 |
-| 7. Contrôle des droits sur chaque route | J1-07, J2-01, J2-05, J2-12, J2-17, J2-18 |
+| 7. Contrôle des droits sur chaque route | J1-07, J2-01, J2-05, J2-17, J2-18, J2-20, J2-21 |
 | 8. Maquettes | J2-19 |
 | 8. Messages, liste vide, retour après une action | J1-14, J1-16, J1-19 |
-| 9. Jalon de fin de séance | J1-13, J1-16, J2-15 |
+| 9. Jalon de fin de séance | J1-13, J2-17, J2-15 |
 
 ## Structure des dossiers
 
@@ -94,7 +95,7 @@ Valeur retenue par défaut. À modifier avant de coder si vous n'êtes pas d'acc
 | Droits cumulés | `admin` a tous les droits de `gestionnaire`, qui a tous ceux de `user`. |
 | Changement de son propre rôle | Interdit, même pour l'`admin` : il reste ainsi toujours au moins un administrateur. |
 | Qui compte dans le partage ? | Tous les comptes, quel que soit leur rôle : le gestionnaire et l'administrateur sont aussi colocataires. |
-| Suppression d'un compte | Non prévue. |
+| Suppression d'un colocataire | Réservée à l'`admin`, avec confirmation. Définitive, mais refusée s'il a des dépenses, des commentaires ou un historique, et sur son propre compte. |
 
 ## Suivi du temps : règles
 
@@ -244,7 +245,7 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 - **Mot de passe oublié (Tomefy)** : recevoir un lien pour choisir un nouveau mot de passe, si le temps le permet (P3).
 - **Tableau de bord (Tsimbina)** : total du mois, ma part, mon solde, graphique par catégorie, alerte, raccourcis.
 - **Profil (Tsimbina)** : modifier son nom, ses préférences et son mot de passe ; son e-mail si le temps le permet (P3).
-- **Comptes et rôles (Tsimbina)** : lister les comptes, changer le rôle d'un autre compte (administrateur).
+- **Colocataires, nos « clients » (Tsimbina)** : liste paginée, fiche, création, modification, rôle et suppression (administrateur).
 
 **Règles métier**
 
@@ -253,17 +254,19 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 | R2-01 | Part = total du mois / nombre de membres. Solde = ce que j'ai payé moins ma part. | P1 | J2-08, J2-04A |
 | R2-02 | Tout membre peut commenter. Seuls le `gestionnaire` et l'`admin` valident ou contestent. | P1 | J2-05 |
 | R2-03 | Seuls le payeur, le `gestionnaire` et l'`admin` peuvent supprimer une dépense, après confirmation. | P1 | J2-01 |
-| R2-04 | Une dépense supprimée va à la corbeille. Seuls le `gestionnaire` et l'`admin` la restaurent ou l'effacent définitivement. | P1 | J2-12 |
-| R2-05 | La suppression définitive efface aussi les commentaires et l'historique. La trace reste dans `journal`. | P1 | J1-11S, J2-12S |
+| R2-04 | Une dépense supprimée va à la corbeille. Seuls le `gestionnaire` et l'`admin` la restaurent ou l'effacent définitivement. | P3 | J2-12 |
+| R2-05 | La suppression définitive efface aussi les commentaires et l'historique. La trace reste dans `journal`. | P3 | J1-11S, J2-12S |
 | R2-06 | Chaque commentaire, changement de statut et suppression est tracé avec son auteur et sa date. | P1 | J2-01S, J2-05 |
-| R2-07 | Une dépense « à vérifier » depuis plus de 3 jours déclenche une alerte. | P2 | J2-09 |
+| R2-07 | Une dépense « à vérifier » depuis plus de 3 jours déclenche une alerte. | P3 | J2-09 |
 | R2-08 | Un lien de réinitialisation est valable 1 heure et une seule fois. | P3 | J2-02 |
 | R2-09 | Le changement de mot de passe exige l'ancien. Le rôle n'est pas modifiable depuis le profil. | P1 | J2-10F, J2-11 |
 | R2-10 | Une nouvelle adresse e-mail ne remplace l'ancienne qu'après validation du lien. | P3 | J2-13 |
 | R2-11 | Un identifiant de dépense inconnu affiche la page 404. | P1 | J2-03S, J2-04F |
 | R2-12 | Le retour à la liste restaure les filtres et la page. | P2 | J2-06A |
-| R2-13 | Seul l'`admin` voit la liste des comptes et change un rôle (`user`, `gestionnaire` ou `admin`). Il ne peut pas changer le sien. | P1 | J2-17 |
+| R2-13 | Seul l'`admin` voit la liste paginée et la fiche des colocataires. Un identifiant inconnu affiche la page 404. | P1 | J2-17 |
 | R2-14 | Chaque changement de rôle est tracé dans `journal` avec son auteur et sa date. | P1 | J2-17F |
+| R2-16 | Seul l'`admin` crée et modifie un colocataire (nom, e-mail, rôle). Le serveur valide les champs, l'e-mail reste unique. Il ne peut pas changer son propre rôle. | P1 | J2-20 |
+| R2-17 | Seul l'`admin` supprime un colocataire, après confirmation. Refus s'il a des dépenses, des commentaires ou un historique, ou s'il s'agit de lui-même. | P1 | J2-21 |
 | R2-15 | Seuls le payeur, le `gestionnaire` et l'`admin` peuvent modifier une dépense. Elle repasse « à vérifier » et la modification est tracée dans l'historique. | P1 | J2-18 |
 
 | Écran | Description | Prio | Tâches |
@@ -273,8 +276,10 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 | E2-03 | Détail d'une dépense avec commentaires et historique | P1 | J2-04A, J2-05A |
 | E2-04 | Tableau de bord | P1 | J2-08, J2-09 |
 | E2-05 | Profil, mot de passe, e-mail | P1 | J2-10, J2-11A, J2-13 |
-| E2-06 | Corbeille (gestionnaire et administrateur) | P1 | J2-12A |
-| E2-07 | Comptes et rôles (administrateur) | P1 | J2-17A |
+| E2-06 | Corbeille (gestionnaire et administrateur) | P3 | J2-12A |
+| E2-07 | Liste et fiche des colocataires (administrateur) | P1 | J2-17A |
+| E2-09 | Formulaire d'un colocataire | P1 | J2-20A |
+| E2-10 | Confirmation de suppression d'un colocataire | P1 | J2-21A |
 | E2-08 | Modification d'une dépense | P1 | J2-18A |
 
 ### Réalisation
@@ -304,25 +309,31 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 | J2-08S | Tableau de bord | SQL | Total du mois, ma part, mon solde (mêmes conditions que la liste) | J1-15S | Tsimbina | P1 | 8 | | | ~ app/models/ExpenseModel.php |
 | J2-08F | Tableau de bord | Fonction | `DashboardController::index`, choix du mois, route | J2-08S, ⚠ J1-07F | Tsimbina | P1 | 6 | | | + app/controllers/DashboardController.php · ~ app/config/routes.php |
 | J2-08A | Tableau de bord | Affichage | 3 indicateurs avec date et source | J2-08F | Tsimbina | P1 | 6 | | | + app/views/dashboard/index.twig |
-| J2-09S | Graphique et alerte | SQL | Total par catégorie, nombre de dépenses « à vérifier » depuis plus de 3 jours | J2-08S | Tsimbina | P2 | 6 | | | ~ app/models/ExpenseModel.php |
-| J2-09F | Graphique et alerte | Fonction | Route `/api/stats` protégée (`Flight::json`) | J2-09S, J2-08F | Tsimbina | P2 | 6 | | | ~ app/controllers/DashboardController.php · ~ app/config/routes.php |
-| J2-09A | Graphique et alerte | Affichage | Barres CSS par catégorie, alerte, raccourcis | J2-08A, J2-09F, ⚠ J1-02A | Tsimbina | P2 | 8 | | | ~ app/views/dashboard/index.twig · ~ public/style.css |
+| J2-09S | Graphique et alerte | SQL | Total par catégorie, nombre de dépenses « à vérifier » depuis plus de 3 jours | J2-08S | Tsimbina | P3 | 6 | | | ~ app/models/ExpenseModel.php |
+| J2-09F | Graphique et alerte | Fonction | Route `/api/stats` protégée (`Flight::json`) | J2-09S, J2-08F | Tsimbina | P3 | 6 | | | ~ app/controllers/DashboardController.php · ~ app/config/routes.php |
+| J2-09A | Graphique et alerte | Affichage | Barres CSS par catégorie, alerte, raccourcis | J2-08A, J2-09F, ⚠ J1-02A | Tsimbina | P3 | 8 | | | ~ app/views/dashboard/index.twig · ~ public/style.css |
 | J2-10S | Profil | SQL | `UserModel::updateProfile` (nom, `per_page`) | ⚠ J1-07F | Tsimbina | P1 | 4 | | | ~ app/models/UserModel.php |
 | J2-10F | Profil | Fonction | `ProfileController`, validation, aucun champ `role`, route | J2-10S, ⚠ J1-03F | Tsimbina | P1 | 6 | | | + app/controllers/ProfileController.php · ~ app/config/routes.php |
 | J2-10A | Profil | Affichage | Formulaire de profil, lien dans le menu | J2-10F, ⚠ J1-08A | Tsimbina | P1 | 5 | | | + app/views/profile/index.twig · ~ app/views/partials/menu.twig |
 | J2-11S | Mot de passe (profil) | SQL | `UserModel::updatePassword` | J2-10S | Tsimbina | P1 | 3 | | | ~ app/models/UserModel.php |
 | J2-11F | Mot de passe (profil) | Fonction | Vérification de l'ancien mot de passe, route | J2-11S, J2-10F | Tsimbina | P1 | 5 | | | ~ app/controllers/ProfileController.php · ~ app/config/routes.php |
 | J2-11A | Mot de passe (profil) | Affichage | Formulaire de changement de mot de passe | J2-11F, J2-10A | Tsimbina | P1 | 2 | | | ~ app/views/profile/index.twig |
-| J2-12S | Corbeille | SQL | Lister, restaurer, supprimer définitivement (transaction + `journal`) | ⚠ J2-01S | Tsimbina | P1 | 8 | | | ~ app/models/ExpenseModel.php · ~ app/models/JournalModel.php |
-| J2-12F | Corbeille | Fonction | `TrashController` : restaurer, supprimer, confirmation, routes `gestionnaire` | J2-12S, ⚠ J2-01F | Tsimbina | P1 | 7 | | | + app/controllers/TrashController.php · ~ app/config/routes.php |
-| J2-12A | Corbeille | Affichage | Page de la corbeille, lien dans le menu du gestionnaire et de l'administrateur | J2-12F, ⚠ J1-08A | Tsimbina | P1 | 5 | | | + app/views/gestionnaire/trash.twig · ~ app/views/partials/menu.twig |
-| J2-17S | Comptes et rôles | SQL | `UserModel` : `findAll` (sans `password_hash`), `updateRole` | J2-10S | Tsimbina | P1 | 5 | | | ~ app/models/UserModel.php |
-| J2-17F | Comptes et rôles | Fonction | `UserController` : liste, changement de rôle (liste blanche, refus sur soi-même), trace dans `journal`, routes `admin` | J2-17S, ⚠ J1-07F, ⚠ J2-01S | Tsimbina | P1 | 10 | | | + app/controllers/UserController.php · ~ app/config/routes.php |
-| J2-17A | Comptes et rôles | Affichage | Tableau des comptes, liste déroulante du rôle, lien dans le menu de l'administrateur | J2-17F, ⚠ J1-08A | Tsimbina | P1 | 7 | | | + app/views/admin/users.twig · ~ app/views/partials/menu.twig |
+| J2-12S | Corbeille | SQL | Lister, restaurer, supprimer définitivement (transaction + `journal`) | ⚠ J2-01S | Tsimbina | P3 | 8 | | | ~ app/models/ExpenseModel.php · ~ app/models/JournalModel.php |
+| J2-12F | Corbeille | Fonction | `TrashController` : restaurer, supprimer, confirmation, routes `gestionnaire` | J2-12S, ⚠ J2-01F | Tsimbina | P3 | 7 | | | + app/controllers/TrashController.php · ~ app/config/routes.php |
+| J2-12A | Corbeille | Affichage | Page de la corbeille, lien dans le menu du gestionnaire et de l'administrateur | J2-12F, ⚠ J1-08A | Tsimbina | P3 | 5 | | | + app/views/gestionnaire/trash.twig · ~ app/views/partials/menu.twig |
+| J2-17S | Colocataires | SQL | `UserModel` : `findAll` paginé (sans `password_hash`), `count`, `find` | J2-10S | Tsimbina | P1 | 8 | | | ~ app/models/UserModel.php |
+| J2-17F | Colocataires | Fonction | `UserController` : liste paginée, fiche, 404 si id inconnu, routes `admin` | J2-17S, ⚠ J1-07F | Tsimbina | P1 | 8 | | | + app/controllers/UserController.php · ~ app/config/routes.php |
+| J2-17A | Colocataires | Affichage | Tableau paginé, fiche d'un colocataire, lien dans le menu de l'administrateur | J2-17F, ⚠ J1-08A | Tsimbina | P1 | 10 | | | + app/views/admin/users.twig · + app/views/admin/user.twig · ~ app/views/partials/menu.twig |
+| J2-20S | Formulaire colocataire | SQL | `UserModel::updateUser` (nom, e-mail, rôle) ; la création réutilise `create` | J2-17S | Tsimbina | P1 | 4 | | | ~ app/models/UserModel.php |
+| J2-20F | Formulaire colocataire | Fonction | Création et modification : validation serveur, rôle en liste blanche, refus de changer le sien, trace du rôle dans `journal` | J2-20S, J2-17F, ⚠ J2-01S | Tsimbina | P1 | 10 | | | ~ app/controllers/UserController.php · ~ app/config/routes.php |
+| J2-20A | Formulaire colocataire | Affichage | Formulaire commun création et modification, erreurs par champ | J2-20F | Tsimbina | P1 | 7 | | | + app/views/admin/user_form.twig |
+| J2-21S | Suppression colocataire | SQL | `UserModel` : `hasActivity`, `delete` | J2-17S | Tsimbina | P1 | 5 | | | ~ app/models/UserModel.php |
+| J2-21F | Suppression colocataire | Fonction | POST après confirmation, refus si activité ou soi-même, trace dans `journal` | J2-21S, J2-17F, ⚠ J2-01S | Tsimbina | P1 | 7 | | | ~ app/controllers/UserController.php · ~ app/config/routes.php |
+| J2-21A | Suppression colocataire | Affichage | Page de confirmation, bouton sur la fiche | J2-21F, J2-17A | Tsimbina | P1 | 4 | | | + app/views/admin/user_delete.twig · ~ app/views/admin/user.twig |
 | J2-13S | Vérification d'e-mail | SQL | Jeton `verify`, `new_email`, confirmation de l'adresse | J2-10S, ⚠ J2-02S | Tsimbina | P3 | 8 | | | ~ app/models/TokenModel.php · ~ app/models/UserModel.php |
 | J2-13F | Vérification d'e-mail | Fonction | Lien à l'inscription et au changement d'adresse, `VerifyController`, ancienne adresse active avant validation | J2-13S, ⚠ J2-02F, J2-10F | Tsimbina | P3 | 12 | | | ~ app/controllers/AuthController.php · + app/controllers/VerifyController.php · ~ app/controllers/ProfileController.php · ~ app/config/routes.php |
 | J2-13A | Vérification d'e-mail | Affichage | Champ « nouvelle adresse », message « en attente de validation » | J2-13F, J2-10A | Tsimbina | P3 | 5 | | | ~ app/views/profile/index.twig |
-| J2-14 | Test croisé | — | Attaquer les écrans de l'autre avec le tableau « Couverture des besoins » | J2-07, J2-17A | Tous | P1 | 20 | | | aucun |
+| J2-14 | Test croisé | — | Attaquer les écrans de l'autre avec le tableau « Couverture des besoins » | J2-07, J2-20A, J2-21A | Tous | P1 | 20 | | | aucun |
 | J2-15 | README et démo | — | `README.md` et répétition de la démo | J2-14 | Tous | P1 | 10 | | | + README.md |
 | J2-16 | Questions du jour | — | Répondre ensemble, compléter les pistes de recherche (étape 4 du suivi) | J2-15 | Tous | P1 | 10 | | | aucun |
 
@@ -330,9 +341,9 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 
 | Type | Tomefy | Tsimbina |
 |---|---|---|
-| SQL | 26 | 34 |
-| Fonction | 34 | 40 |
-| Affichage | 32 | 33 |
+| SQL | 26 | 32 |
+| Fonction | 34 | 42 |
+| Affichage | 32 | 34 |
 | — | 60 | 40 |
 
 **Synchronisation**
@@ -349,11 +360,11 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 | Tsimbina (J2-10F) | `CsrfMiddleware` (J1-03F) | Tomefy | Déjà appliqué à tous les POST |
 | Tsimbina (J2-10A, J2-12A, J2-17A) | `menu.twig` (J1-08A) | Tomefy | Lien posé à la main dans la page |
 | Tsimbina (J2-12S, J2-12F) | `softDelete` (J2-01S) et routes (J2-01F) | Tomefy | Faire J2-08 à J2-11 d'abord ; remplir `deleted_at` à la main pour tester |
-| Tsimbina (J2-17F) | `JournalModel::add` (J2-01S) | Tomefy | Changer le rôle sans la trace, ajoutée après |
+| Tsimbina (J2-20F, J2-21F) | `JournalModel::add` (J2-01S) | Tomefy | Écrire sans la trace, ajoutée après |
 | Tsimbina (J2-13S, J2-13F) | `TokenModel` (J2-02S) et helper de jetons (J2-02F) | Tomefy | Convenir des signatures `createToken()` et `consumeToken()` |
 | Tous (J2-14) | Les deux parties poussées | Les deux | Relire le tableau « Couverture des besoins » |
 
-**Fini quand** : depuis une base vide (`schema.sql` + `seed.sql`), la démo passe sans erreur : dépense commentée, modifiée, supprimée, restaurée par le gestionnaire, rôle changé par l'administrateur, total du tableau de bord identique au total de la liste pour le même mois (hors dépenses contestées).
+**Fini quand** : depuis une base vide (`schema.sql` + `seed.sql`), la démo passe sans erreur : dépense commentée, modifiée, supprimée, liste des colocataires paginée, colocataire créé, modifié puis supprimé par l'administrateur, total du tableau de bord identique au total de la liste pour le même mois (hors dépenses contestées).
 
 **Questions**
 1. Quand préférer la suppression logique à la suppression définitive, et quel est son coût sur les requêtes ?
@@ -366,7 +377,7 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 
 | Fichier | Qui y touche | Tâches |
 |---|---|---|
-| `app/config/routes.php` | Tomefy, Tsimbina | J1-01F, J1-04F, J1-05F, J1-07F, J1-08F, J1-16F, J1-18F, J2-01F, J2-02F, J2-04F, J2-05F, J2-18F, J2-08F, J2-09F, J2-10F, J2-11F, J2-12F, J2-17F, J2-13F |
+| `app/config/routes.php` | Tomefy, Tsimbina | J1-01F, J1-04F, J1-05F, J1-07F, J1-08F, J1-16F, J1-18F, J2-01F, J2-02F, J2-04F, J2-05F, J2-18F, J2-08F, J2-09F, J2-10F, J2-11F, J2-12F, J2-17F, J2-20F, J2-21F, J2-13F |
 | `app/config/twig.php` | Tomefy, Tsimbina | J1-02F, J1-03F, J1-08F, J1-14F |
 | `app/controllers/AuthController.php` | Tomefy, Tsimbina | J1-04F, J1-05F, J1-06F, J2-13F |
 | `app/controllers/ExpenseController.php` | Tomefy, Tsimbina | J1-16F, J1-17F, J1-18F, J1-19F, J2-01F, J2-04F, J2-05F, J2-18F |
@@ -374,7 +385,7 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 | `app/models/ExpenseModel.php` | Tomefy, Tsimbina | J1-15S, J1-19S, J2-01S, J2-03S, J2-05S, J2-18S, J2-08S, J2-09S, J2-12S |
 | `app/models/JournalModel.php` | Tomefy, Tsimbina | J2-01S, J2-12S |
 | `app/models/TokenModel.php` | Tomefy, Tsimbina | J2-02S, J2-13S |
-| `app/models/UserModel.php` | Tomefy, Tsimbina | J1-04S, J1-06S, J2-10S, J2-11S, J2-17S, J2-13S |
+| `app/models/UserModel.php` | Tomefy, Tsimbina | J1-04S, J1-06S, J2-10S, J2-11S, J2-17S, J2-20S, J2-21S, J2-13S |
 | `app/views/expenses/index.twig` | Tomefy, Tsimbina | J1-16A, J1-17A, J2-06A |
 | `app/views/layout.twig` | Tomefy, Tsimbina | J1-02A, J1-08A, J1-14A |
 | `app/views/partials/menu.twig` | Tomefy, Tsimbina | J1-08A, J2-10A, J2-12A, J2-17A |
@@ -388,7 +399,7 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 |---|---|---|---|---|
 | Dépense | J1-18, J1-19 | J1-15, J1-16, J2-04 | J2-18 | J2-01, J2-12 |
 | Commentaire | J2-05 | J2-04 | non prévu : un commentaire ne se modifie pas | non prévu : effacé avec sa dépense |
-| Compte | J1-04 | J2-10, J2-17 | J2-10, J2-11, J2-13, J2-17 | non prévu : pas de suppression de compte |
+| Compte (colocataire) | J1-04, J2-20 | J2-10, J2-17 | J2-10, J2-11, J2-13, J2-20 | J2-21 |
 
 ## Bonus P3
 
@@ -407,8 +418,8 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 | Jour | Tomefy théo. | Tomefy réel | Écart | Tsimbina théo. | Tsimbina réel | Écart |
 |---|---|---|---|---|---|---|
 | J1 | 151 | | | 150 | | |
-| J2 | 152 | | | 147 | | |
-| **Total** | 303 | | | 297 | | |
+| J2 | 152 | | | 148 | | |
+| **Total** | 303 | | | 298 | | |
 
 ## Journal des dépassements
 
@@ -447,12 +458,12 @@ SQLite n'a pas de `ENUM`, de `DATETIME` ni de `DECIMAL` : énumérations en `TEX
 | Besoin | Tâches | Pièges à vérifier au test croisé |
 |---|---|---|
 | 1. Authentification | J1-04, J1-05, J1-06, J2-02, J2-13 | mot de passe haché, expiration, erreur générique, limite, aucun secret dans git |
-| 2. Autorisation | J1-07, J2-01, J2-04, J2-05, J2-12, J2-17, J2-18 | contrôle serveur, rôle lu en base, dépense d'autrui non supprimable par un utilisateur, chaque ligne du tableau « Rôles et droits » testée avec les 4 rôles |
+| 2. Autorisation | J1-07, J2-01, J2-04, J2-05, J2-17, J2-18, J2-20, J2-21 | contrôle serveur, rôle lu en base, dépense d'autrui non supprimable par un utilisateur, chaque ligne du tableau « Rôles et droits » testée avec les 4 rôles |
 | 3. Navigation | J1-02, J1-08, J1-09 | menu par rôle, retour possible, aucun lien mort, état dans l'URL |
-| 4. Liste | J1-15, J1-16, J1-17 | pagination SQL, tri global, liste vide, filtres conservés |
+| 4. Liste | J1-15, J1-16, J1-17, J2-17 | pagination SQL, tri global, liste vide, filtres conservés |
 | 5. Détail | J2-03, J2-04, J2-05, J2-06 | id inexistant, pas de N+1, `password_hash` jamais affiché, URL partageable |
-| 6. Formulaire | J1-18, J1-19, J2-18 | validation serveur, message précis, pas de double envoi, saisie conservée, aucun `\|raw` sur une saisie |
-| 7. Suppression | J2-01, J2-12 | confirmation, cascade, droit vérifié, restauration |
+| 6. Formulaire | J1-18, J1-19, J2-18, J2-20 | validation serveur, message précis, pas de double envoi, saisie conservée, aucun `\|raw` sur une saisie |
+| 7. Suppression | J2-01, J2-12, J2-21 | confirmation, cascade, droit vérifié, restauration |
 | 8. Tableau de bord | J2-08, J2-09 | 3 indicateurs, date et source, totaux cohérents |
 | 9. Profil | J2-10, J2-11, J2-13 | ancien mot de passe exigé, rôle non modifiable, préférences en base |
 | 10. Retour utilisateur | J1-09, J1-14, J1-16, J1-19 | pas d'erreur technique, texte en plus de la couleur, retour après chaque action |
