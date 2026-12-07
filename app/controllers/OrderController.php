@@ -4,11 +4,14 @@ namespace App\controllers;
 
 use App\models\OrderModel;
 use Flight;
+use InvalidArgumentException;
 
 class OrderController
 {
     private const PER_PAGE = 10;
     private const MAX_PAGE = 1000000;
+    private const MAX_LINES = 50;
+    private const MAX_QUANTITY = 1000;
 
     public function index(): void
     {
@@ -57,6 +60,79 @@ class OrderController
                 ['label' => 'Commande n° ' . $order['id'], 'url' => null],
             ],
         ]);
+    }
+
+    public function store(): void
+    {
+        $customerId = OrderModel::id(input('customer_id'));
+        $lines = $this->submittedLines();
+        $errors = $this->validate($customerId, $lines);
+
+        if ($errors === []) {
+            try {
+                $orderId = OrderModel::insert($customerId, (int) $_SESSION['user_id'], $lines);
+                Flight::redirect('/orders/' . $orderId);
+                return;
+            } catch (InvalidArgumentException $e) {
+                $errors['lines'] = $e->getMessage();
+            }
+        }
+
+        Flight::response()->status(422);
+        view('orders/form', ['errors' => $errors]);
+    }
+
+    private function submittedLines(): array
+    {
+        $lines = Flight::request()->data['lines'] ?? [];
+        if ($lines instanceof \flight\util\Collection) {
+            $lines = $lines->getData();
+        }
+
+        return is_array($lines) ? array_values(array_filter($lines, [$this, 'isFilled'])) : [];
+    }
+
+    private function isFilled(mixed $line): bool
+    {
+        return is_array($line) && (($line['product_id'] ?? '') !== '' || ($line['quantity'] ?? '') !== '');
+    }
+
+    private function validate(?int $customerId, array $lines): array
+    {
+        $errors = [];
+
+        if ($customerId === null || !isset(OrderModel::customerOptions()[$customerId])) {
+            $errors['customer_id'] = 'Choisissez un colocataire.';
+        }
+
+        $error = $this->linesError($lines);
+        if ($error !== null) {
+            $errors['lines'] = $error;
+        }
+
+        return $errors;
+    }
+
+    private function linesError(array $lines): ?string
+    {
+        if ($lines === []) {
+            return 'Ajoutez au moins une ligne.';
+        }
+        if (count($lines) > self::MAX_LINES) {
+            return 'Une commande a au plus ' . self::MAX_LINES . ' lignes.';
+        }
+
+        foreach ($lines as $line) {
+            if (OrderModel::id($line['product_id'] ?? null) === null) {
+                return 'Choisissez un produit sur chaque ligne.';
+            }
+            $quantity = OrderModel::id($line['quantity'] ?? null);
+            if ($quantity === null || $quantity > self::MAX_QUANTITY) {
+                return 'La quantité doit être un entier entre 1 et ' . self::MAX_QUANTITY . '.';
+            }
+        }
+
+        return null;
     }
 
     private function filters(): array
