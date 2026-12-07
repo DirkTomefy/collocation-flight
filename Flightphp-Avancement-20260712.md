@@ -28,7 +28,7 @@
 | 3 | Premier « Hello » avec Flight | Terminé | 07-12-2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | En cours | 07-12-2026 (prévu) |
 | 5 | Modèle de données et base SQLite | Terminé | 07-12-2026 |
-| 6 | Première entité de bout en bout (clients) | À faire | 08-12-2026 (prévu) |
+| 6 | Première entité de bout en bout (clients) | À faire | 07-12-2026 (prévu) |
 | 7 | Authentification et rôles | En cours | 08-12-2026 (prévu) |
 | 8 | Maquettes et retours visuels | À faire | 08-12-2026 (prévu) |
 | 9 | Jalon de fin de séance | À faire | 08-12-2026 (prévu) |
@@ -89,16 +89,16 @@ Tous les deux: Contexte
 | Voir la page d'accueil | Oui | Oui | Oui | Oui |
 | S'inscrire, se connecter, réinitialiser un mot de passe oublié | Oui | Non | Non | Non |
 | Se déconnecter, modifier son profil et son mot de passe | Non | Oui | Oui | Oui |
-| Consulter les dépenses (liste, détail) et le tableau de bord | Non | Oui | Oui | Oui |
-| Ajouter une dépense | Non | Oui | Oui | Oui |
-| Commenter une dépense | Non | Oui | Oui | Oui |
-| Modifier une dépense | Non | Les siennes | Toutes | Toutes |
-| Supprimer une dépense (mise à la corbeille) | Non | Les siennes | Toutes | Toutes |
-| Valider ou contester une dépense | Non | Non | Oui | Oui |
-| Consulter la corbeille, restaurer, supprimer définitivement | Non | Non | Oui | Oui |
-| Consulter la liste et la fiche des colocataires | Non | Non | Non | Oui |
-| Créer, modifier, supprimer un colocataire | Non | Non | Non | Oui |
-| Changer le rôle d'un autre compte | Non | Non | Non | Oui |
+| Consulter les colocataires, les produits et les commandes | Non | Oui | Oui | Oui |
+| Créer et modifier un colocataire | Non | Oui | Oui | Oui |
+| Supprimer un colocataire | Non | Non | Oui | Oui |
+| Créer, modifier, supprimer un produit | Non | Non | Oui | Oui |
+| Créer une commande | Non | Oui | Oui | Oui |
+| Changer le statut d'une commande | Non | Les siennes | Toutes | Toutes |
+| Supprimer une commande | Non | Non | Oui | Oui |
+| Consulter le tableau de bord | Non | Non | Oui | Oui |
+| Consulter l'historique, gérer la corbeille | Non | Non | Oui | Oui |
+| Gérer les comptes et les rôles, consulter le journal | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
 
@@ -119,10 +119,10 @@ Tous les deux: Contexte
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-- Entités : `users`, `expenses`, `comments`, `expense_history`, `journal`.
-- Clés : `id` entier auto-incrémenté partout ; `expenses.user_id` désigne le payeur ; commentaires et historique sont effacés avec leur dépense (`ON DELETE CASCADE`).
-- Contraintes : e-mail unique, rôle, catégorie et statut limités par `CHECK`, montant en centimes supérieur à 0.
-- Suppression logique des dépenses avec `deleted_at`. `journal` n'a pas de clé étrangère : la trace reste après une suppression définitive.
+- Entités : `users`, `customers`, `categories`, `products`, `orders`, `order_lines`.
+- Clés : `id` entier auto-incrémenté ; `orders` désigne un colocataire et le membre qui saisit ; chaque ligne désigne une commande et un produit.
+- Contraintes : e-mail unique, rôle et statut limités par `CHECK`, prix et quantités supérieurs à 0. Colocataire ou produit utilisé : suppression bloquée (`RESTRICT`) ; lignes effacées avec leur commande (`CASCADE`).
+- Pas de suppression logique au départ : elle viendra avec la corbeille (niveau 3). Schéma dessiné : `docs/schema.md`.
 
 **Difficultés rencontrées :** …
 
@@ -132,13 +132,13 @@ Tous les deux: Contexte
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
-| Pagination | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
-| Détail | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
-| Page 404 pour un identifiant inexistant | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
-| Formulaire de création avec validation côté serveur | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
-| Modification | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
-| Suppression avec confirmation | [ ] | 08-12-2026 (prévu) | ETU 2 (prévu) |
+| Liste | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
+| Pagination | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
+| Détail | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
+| Page 404 pour un identifiant inexistant | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
+| Formulaire de création avec validation côté serveur | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
+| Modification | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
+| Suppression avec confirmation | [ ] | 07-12-2026 (prévu) | ETU 2 (prévu) |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -190,7 +190,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 07-12-2026 | Environ 2 h | Étapes 1, 2, 3 et 5 ; droits par rôle (étape 4) ; début du code d'authentification (étape 7) | Pistes de recherche (étape 4) ; clients (colocataires) de la liste à la suppression (étape 6) ; pages d'inscription et de connexion, contrôle des rôles (étape 7) ; maquettes et messages (étape 8) ; README (étape 9) | Versions de PHP différentes entre les deux membres (résolu) |
+| 07-12-2026 | Environ 2 h | Étapes 1, 2, 3 et 5 ; droits par rôle (étape 4) ; début du code d'authentification (étape 7) | Pistes de recherche (étape 4) ; colocataires de la liste à la suppression (étape 6) ; pages d'inscription et de connexion, contrôle des rôles (étape 7) ; maquettes et messages (étape 8) ; README (étape 9) | Versions de PHP différentes entre les deux membres (résolu) |
 
 ---
 

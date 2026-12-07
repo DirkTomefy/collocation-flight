@@ -1,37 +1,136 @@
+-- Données de démonstration. Mot de passe de tous les comptes : coloc123
 PRAGMA foreign_keys = ON;
 
--- Utilisateurs
-INSERT INTO users (id, name, email, password_hash, role, email_verified_at, per_page, failed_attempts, locked_until, created_at) VALUES
-  (1, 'Alice Martin',  'alice@example.com',  '$2y$10$placeholderhashalice000000000000000000000000000000', 'admin',       '2026-01-10 09:00:00', 20, 0, NULL,                  '2026-01-10 08:55:00'),
-  (2, 'Bob Dupont',    'bob@example.com',    '$2y$10$placeholderhashbob00000000000000000000000000000000', 'user',        '2026-01-11 10:30:00', 10, 0, NULL,                  '2026-01-11 10:25:00'),
-  (3, 'Chloé Bernard', 'chloe@example.com',  '$2y$10$placeholderhashchloe0000000000000000000000000000000', 'gestionnaire', '2026-02-01 14:00:00', 15, 0, NULL,                  '2026-02-01 13:50:00'),
-  (4, 'David Petit',   'david@example.com',  '$2y$10$placeholderhashdavid0000000000000000000000000000000', 'user',        NULL,                  10, 3, '2026-03-01 12:00:00', '2026-02-15 09:00:00'),
-  (5, 'Emma Leroy',    'emma@example.com',   '$2y$10$placeholderhashemma00000000000000000000000000000000', 'visiteur',    NULL,                  10, 0, NULL,                  '2026-03-05 16:20:00');
+INSERT INTO users (id, name, email, password_hash, role) VALUES
+  (1, 'Admin', 'admin@coloc.mg', '$2y$12$3RSp3Dfp0Xzl6RfEaJoxrOGwSacYfToxws4gOZfHMAP5n3DwgX4/C', 'admin'),
+  (2, 'Gestionnaire', 'gestion@coloc.mg', '$2y$12$3RSp3Dfp0Xzl6RfEaJoxrOGwSacYfToxws4gOZfHMAP5n3DwgX4/C', 'gestionnaire'),
+  (3, 'Membre 1', 'membre1@coloc.mg', '$2y$12$3RSp3Dfp0Xzl6RfEaJoxrOGwSacYfToxws4gOZfHMAP5n3DwgX4/C', 'user'),
+  (4, 'Membre 2', 'membre2@coloc.mg', '$2y$12$3RSp3Dfp0Xzl6RfEaJoxrOGwSacYfToxws4gOZfHMAP5n3DwgX4/C', 'user');
 
--- Dépenses
-INSERT INTO expenses (id, user_id, title, amount_cents, category, status, spent_on, note, created_at, updated_at, deleted_at) VALUES
-  (1, 1, 'Courses Carrefour',      8745,   'courses',  'validee',    '2026-01-05', 'Semaine 1',                 '2026-01-05 18:10:00', NULL,                  NULL),
-  (2, 1, 'Loyer janvier',          85000,  'loyer',    'validee',    '2026-01-01', NULL,                        '2026-01-01 08:00:00', NULL,                  NULL),
-  (3, 2, 'Facture électricité',    6230,   'factures', 'a_verifier', '2026-01-15', 'Relevé de décembre',        '2026-01-16 11:00:00', NULL,                  NULL),
-  (4, 2, 'Courses Lidl',           4515,   'courses',  'contestee',  '2026-02-02', 'Montant à vérifier',        '2026-02-02 19:30:00', '2026-02-03 09:00:00', NULL),
-  (5, 3, 'Facture internet',       3999,   'factures', 'validee',    '2026-02-10', NULL,                        '2026-02-10 12:00:00', NULL,                  NULL),
-  (6, 3, 'Achat fournitures',      2350,   'autre',    'a_verifier', '2026-02-20', NULL,                        '2026-02-20 15:45:00', NULL,                  NULL),
-  (7, 1, 'Loyer février',          85000,  'loyer',    'validee',    '2026-02-01', NULL,                        '2026-02-01 08:00:00', NULL,                  NULL),
-  (8, 2, 'Dépense annulée',        1200,   'autre',    'a_verifier', '2026-02-25', 'Doublon, supprimée',        '2026-02-25 10:00:00', '2026-02-25 10:05:00', '2026-02-25 10:05:00');
+INSERT INTO customers (id, name, phone, address) VALUES
+  (1, 'Rakoto', '034 00 000 01', 'Antananarivo'),
+  (2, 'Rabe', '034 00 000 02', 'Antananarivo'),
+  (3, 'Rasoa', '034 00 000 03', 'Antananarivo'),
+  (4, 'Randria', '034 00 000 04', 'Antananarivo'),
+  (5, 'Ravao', '034 00 000 05', 'Antananarivo'),
+  (6, 'Rajaona', '034 00 000 06', 'Antananarivo'),
+  (7, 'Razafy', '034 00 000 07', 'Antananarivo'),
+  (8, 'Ranaivo', '034 00 000 08', 'Antananarivo'),
+  (9, 'Rahary', '034 00 000 09', 'Antananarivo'),
+  (10, 'Rivo', '034 00 000 10', 'Antananarivo'),
+  (11, 'Hery', '034 00 000 11', 'Antananarivo'),
+  (12, 'Lalaina', '034 00 000 12', 'Antananarivo'),
+  (13, 'Mialy', '034 00 000 13', 'Antananarivo'),
+  (14, 'Tojo', '034 00 000 14', 'Antananarivo'),
+  (15, 'Fara', '034 00 000 15', 'Antananarivo');
 
--- Commentaires
-INSERT INTO comments (id, expense_id, user_id, body, created_at) VALUES
-  (1, 3, 1, 'Peux-tu vérifier le montant sur la facture ?', '2026-01-17 09:15:00'),
-  (2, 3, 2, 'Oui, je regarde ce soir.',                     '2026-01-17 18:40:00'),
-  (3, 4, 3, 'Ticket de caisse manquant.',                   '2026-02-03 10:00:00'),
-  (4, 6, 1, 'Merci de joindre la facture.',                 '2026-02-21 08:30:00');
+INSERT INTO categories (id, name) VALUES
+  (1, 'Alimentation'),
+  (2, 'Entretien'),
+  (3, 'Charges');
 
--- Historique des dépenses
-INSERT INTO expense_history (id, expense_id, user_id, action, details, created_at) VALUES
-  (1, 1, 1, 'created',  NULL,                                  '2026-01-05 18:10:00'),
-  (2, 1, 1, 'validated', 'status: a_verifier -> validee',      '2026-01-06 09:00:00'),
-  (3, 3, 2, 'created',  NULL,                                  '2026-01-16 11:00:00'),
-  (4, 4, 2, 'created',  NULL,                                  '2026-02-02 19:30:00'),
-  (5, 4, 3, 'contested', 'status: validee -> contestee',       '2026-02-03 10:00:00'),
-  (6, 4, 2, 'updated',  'amount_cents: 4150 -> 4515',          '2026-02-03 09:00:00'),
-  (7, 8, 2, 'deleted',  NULL,                                  '2026-02-25 10:05:00');
+INSERT INTO products (id, category_id, name, price) VALUES
+  (1, 1, 'Riz (1 kg)', 3000),
+  (2, 1, 'Huile (1 L)', 9000),
+  (3, 1, 'Sucre (1 kg)', 4000),
+  (4, 1, 'Café (250 g)', 6000),
+  (5, 2, 'Savon', 1500),
+  (6, 2, 'Lessive', 5000),
+  (7, 2, 'Éponge', 800),
+  (8, 3, 'Électricité (recharge)', 20000),
+  (9, 3, 'Eau (facture)', 15000),
+  (10, 3, 'Internet (mois)', 60000);
+
+INSERT INTO orders (id, customer_id, user_id, status, created_at) VALUES
+  (1, 3, 3, 'payee', '2026-10-10 11:59:00'),
+  (2, 11, 4, 'payee', '2026-10-12 11:58:00'),
+  (3, 1, 4, 'payee', '2026-10-14 11:57:00'),
+  (4, 5, 3, 'payee', '2026-10-16 11:56:00'),
+  (5, 9, 3, 'payee', '2026-10-18 11:55:00'),
+  (6, 9, 3, 'payee', '2026-10-20 11:54:00'),
+  (7, 4, 3, 'payee', '2026-10-22 11:53:00'),
+  (8, 11, 3, 'payee', '2026-10-24 11:52:00'),
+  (9, 12, 4, 'payee', '2026-10-26 11:51:00'),
+  (10, 8, 4, 'payee', '2026-10-28 11:50:00'),
+  (11, 11, 3, 'annulee', '2026-10-30 11:49:00'),
+  (12, 11, 3, 'payee', '2026-11-01 11:48:00'),
+  (13, 6, 4, 'payee', '2026-11-03 11:47:00'),
+  (14, 10, 4, 'payee', '2026-11-05 11:46:00'),
+  (15, 9, 3, 'payee', '2026-11-07 11:45:00'),
+  (16, 8, 4, 'payee', '2026-11-09 11:44:00'),
+  (17, 9, 3, 'payee', '2026-11-11 11:43:00'),
+  (18, 9, 3, 'payee', '2026-11-13 11:42:00'),
+  (19, 9, 4, 'payee', '2026-11-15 11:41:00'),
+  (20, 3, 3, 'payee', '2026-11-17 11:40:00'),
+  (21, 1, 3, 'payee', '2026-11-19 11:39:00'),
+  (22, 1, 4, 'annulee', '2026-11-21 11:38:00'),
+  (23, 10, 3, 'payee', '2026-11-23 11:37:00'),
+  (24, 5, 3, 'payee', '2026-11-25 11:36:00'),
+  (25, 8, 3, 'payee', '2026-11-27 11:35:00'),
+  (26, 6, 4, 'payee', '2026-11-29 11:34:00'),
+  (27, 12, 3, 'livree', '2026-12-01 11:33:00'),
+  (28, 12, 3, 'en_cours', '2026-12-03 11:32:00'),
+  (29, 4, 3, 'livree', '2026-12-05 11:31:00'),
+  (30, 1, 4, 'livree', '2026-12-07 11:30:00');
+
+INSERT INTO order_lines (order_id, product_id, quantity, unit_price) VALUES
+  (1, 2, 2, 9000),
+  (1, 8, 2, 20000),
+  (2, 2, 2, 9000),
+  (3, 10, 3, 60000),
+  (3, 1, 2, 3000),
+  (4, 2, 1, 9000),
+  (4, 6, 1, 5000),
+  (4, 1, 3, 3000),
+  (5, 4, 3, 6000),
+  (5, 7, 1, 800),
+  (6, 8, 1, 20000),
+  (6, 9, 2, 15000),
+  (7, 5, 2, 1500),
+  (7, 1, 3, 3000),
+  (8, 5, 1, 1500),
+  (9, 9, 2, 15000),
+  (9, 7, 2, 800),
+  (9, 4, 3, 6000),
+  (10, 1, 3, 3000),
+  (10, 8, 2, 20000),
+  (10, 4, 2, 6000),
+  (11, 9, 1, 15000),
+  (11, 6, 2, 5000),
+  (12, 9, 2, 15000),
+  (13, 1, 2, 3000),
+  (13, 8, 3, 20000),
+  (13, 10, 3, 60000),
+  (14, 3, 1, 4000),
+  (14, 10, 1, 60000),
+  (14, 4, 3, 6000),
+  (15, 9, 3, 15000),
+  (15, 6, 2, 5000),
+  (16, 9, 3, 15000),
+  (16, 1, 3, 3000),
+  (16, 7, 1, 800),
+  (17, 1, 2, 3000),
+  (17, 8, 3, 20000),
+  (18, 7, 2, 800),
+  (18, 8, 2, 20000),
+  (18, 6, 1, 5000),
+  (19, 10, 1, 60000),
+  (19, 1, 3, 3000),
+  (20, 9, 2, 15000),
+  (21, 1, 2, 3000),
+  (22, 5, 1, 1500),
+  (23, 5, 1, 1500),
+  (23, 2, 1, 9000),
+  (24, 5, 3, 1500),
+  (24, 10, 2, 60000),
+  (24, 8, 2, 20000),
+  (25, 5, 2, 1500),
+  (26, 5, 1, 1500),
+  (27, 7, 1, 800),
+  (27, 1, 2, 3000),
+  (27, 4, 1, 6000),
+  (28, 9, 3, 15000),
+  (28, 7, 1, 800),
+  (29, 10, 3, 60000),
+  (29, 6, 3, 5000),
+  (30, 4, 1, 6000);
