@@ -1,7 +1,17 @@
 <?php
+function twig(): \Twig\Environment
+{
+    $view = Flight::view();
+    if (!$view instanceof \Twig\Environment) {
+        throw new LogicException('Flight::view() doit être un Twig\Environment.');
+    }
+
+    return $view;
+}
+
 function view(string $name, array $data = []): void
 {
-    echo Flight::view()->render($name . '.twig', $data);
+    echo twig()->render($name . '.twig', $data);
 }
 
 function input(string $key): string

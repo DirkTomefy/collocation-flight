@@ -35,10 +35,14 @@ Flight::map('notFound', function () {
 Flight::map('error', function (Throwable $e) {
     error_log((string) $e);
     try {
-        $page = Flight::view()->render('errors/500.twig');
+        $page = twig()->render('errors/500.twig', ['current_user' => null, 'current_path' => '']);
     } catch (Throwable) {
         $page = 'Erreur du serveur.';
     }
+    if (ob_get_length()) {
+        ob_clean();
+    }
+    Flight::response()->clearBody();
     Flight::halt(500, $page);
 });
 

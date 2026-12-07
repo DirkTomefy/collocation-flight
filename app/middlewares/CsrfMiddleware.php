@@ -47,7 +47,7 @@ class CsrfMiddleware
                 header('Location: /login', true, 303);
                 exit;
             }
-            Flight::halt(403, Flight::view()->render('errors/403.twig'));
+            Flight::halt(403, twig()->render('errors/403.twig'));
         }
     }
 
