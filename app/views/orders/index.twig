@@ -2,7 +2,76 @@
 
 {% block title %}Commandes - CollocationFlight{% endblock %}
 
+{% set labels = { en_cours: 'En cours', livree: 'Livrée', payee: 'Payée', annulee: 'Annulée' } %}
+
 {% block content %}
+    {% set active = filters|filter(value => value != '') %}
+    {% set params = active|merge({ sort: sort, direction: direction }) %}
+
     <h1 class="app-title">Commandes</h1>
-    <p>{{ total }} commande(s), page {{ page }} sur {{ pages }}.</p>
+
+    <form method="get" action="/orders" class="app-filters">
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="direction" value="{{ direction }}">
+        <label>Statut
+            <select name="status" class="form-select form-select-sm">
+                <option value="">Tous</option>
+                {% for status in statuses %}
+                    <option value="{{ status }}"{% if filters.status == status %} selected{% endif %}>{{ labels[status] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Colocataire
+            <select name="customer_id" class="form-select form-select-sm">
+                <option value="">Tous</option>
+                {% for id, name in customers %}
+                    <option value="{{ id }}"{% if filters.customer_id == id %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Du
+            <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control form-control-sm">
+        </label>
+        <label>Au
+            <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control form-control-sm">
+        </label>
+        <button type="submit" class="btn btn-dark btn-sm">Filtrer</button>
+        <a href="/orders" class="btn btn-outline-dark btn-sm">Réinitialiser</a>
+    </form>
+
+    {% if orders is empty %}
+        <p class="app-empty">Aucune commande</p>
+    {% else %}
+        <p class="app-count">{{ total }} commande{{ total > 1 ? 's' }}</p>
+        <div class="table-responsive">
+            <table class="table table-bordered app-table">
+                <thead>
+                    <tr>
+                        <th scope="col">N°</th>
+                        {% for key, title in { date: 'Date', customer: 'Colocataire', total: 'Montant', status: 'Statut' } %}
+                            {% set current = sort == key %}
+                            {% set next = current and direction == 'asc' ? 'desc' : 'asc' %}
+                            <th scope="col"{% if current %} aria-sort="{{ direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
+                                <a href="/orders?{{ active|merge({ sort: key, direction: next })|url_encode }}">
+                                    {{ title }}{% if current %} <span aria-hidden="true">{{ direction == 'asc' ? '▲' : '▼' }}</span>{% endif %}
+                                </a>
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>{{ order.created_at|date('d/m/Y') }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td class="text-nowrap">{{ order.total|number_format(0, ',', ' ') }} Ar</td>
+                            <td><span class="app-badge app-badge-{{ order.status }}">{{ labels[order.status] }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.twig' with { path: '/orders', params: params, page: page, pages: pages } only %}
+    {% endif %}
 {% endblock %}

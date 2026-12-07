@@ -31,6 +31,11 @@ class OrderModel
         ];
     }
 
+    public static function customerOptions(): array
+    {
+        return Flight::db()->fetchPairs('SELECT id, name FROM customers ORDER BY name COLLATE NOCASE');
+    }
+
     private static function count(string $where, array $params): int
     {
         return (int) Flight::db()->fetchField("SELECT COUNT(*) FROM orders o $where", $params);

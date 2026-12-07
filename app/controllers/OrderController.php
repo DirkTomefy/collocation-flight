@@ -33,6 +33,7 @@ class OrderController
             'sort'       => $sort,
             'direction'  => $direction,
             'statuses'   => OrderModel::STATUSES,
+            'customers'  => OrderModel::customerOptions(),
             'breadcrumb' => $this->breadcrumb(),
         ]);
     }
