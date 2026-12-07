@@ -1,0 +1,56 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Nouvelle commande - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="app-order-form">
+        <h1 class="app-title">Nouvelle commande</h1>
+
+        <form method="post" action="/orders" novalidate id="order-form">
+            {{ csrf_field() }}
+
+            <div class="mb-3">
+                <label for="customer_id" class="form-label">Colocataire</label>
+                <select id="customer_id" name="customer_id" class="form-select{% if errors.customer_id is defined %} is-invalid{% endif %}"
+                        {% if errors.customer_id is defined %}aria-invalid="true" aria-describedby="customer_id-error"{% endif %}>
+                    <option value="">Choisir un colocataire</option>
+                    {% for id, name in customers %}
+                        <option value="{{ id }}"{% if customer_id == id %} selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+                {% if errors.customer_id is defined %}
+                    <div id="customer_id-error" class="invalid-feedback">{{ errors.customer_id }}</div>
+                {% endif %}
+            </div>
+
+            <fieldset class="mb-3">
+                <legend class="form-label">Lignes</legend>
+                {% if errors.lines is defined %}
+                    <div id="lines-error" class="app-flash app-flash-error" role="alert">{{ errors.lines }}</div>
+                {% endif %}
+                <div id="order-lines">
+                    {% for line in lines %}
+                        {% include 'orders/line.twig' with {
+                            index: loop.index0, line: line, errors: errors.line[loop.index0]|default({}),
+                            products: products, max_quantity: max_quantity
+                        } only %}
+                    {% endfor %}
+                </div>
+                <button type="button" id="add-line" class="btn btn-outline-dark btn-sm" hidden>Ajouter une ligne</button>
+            </fieldset>
+
+            <p class="app-order-total">Total : <strong id="order-total" aria-live="polite">{{ total|number_format(0, ',', ' ') }} Ar</strong></p>
+
+            <button type="submit" class="btn btn-dark">Enregistrer la commande</button>
+            <a href="/orders" class="btn btn-link">Annuler</a>
+        </form>
+
+        <template id="line-template">
+            {% include 'orders/line.twig' with {
+                index: '__index__', line: { product_id: '', quantity: '' }, errors: {},
+                products: products, max_quantity: max_quantity
+            } only %}
+        </template>
+    </div>
+    <script src="/order-form.js"></script>
+{% endblock %}

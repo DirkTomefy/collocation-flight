@@ -1,0 +1,23 @@
+<div class="app-line row g-2 align-items-start">
+    <div class="col-12 col-sm">
+        <select name="lines[{{ index }}][product_id]" aria-label="Produit" class="form-select{% if errors.product_id is defined %} is-invalid{% endif %}">
+            <option value="">Choisir un produit</option>
+            {% for id, product in products %}
+                <option value="{{ id }}" data-price="{{ product.price }}"{% if line.product_id == id %} selected{% endif %}>{{ product.name }} ({{ product.price|number_format(0, ',', ' ') }} Ar)</option>
+            {% endfor %}
+        </select>
+        {% if errors.product_id is defined %}
+            <div class="invalid-feedback">{{ errors.product_id }}</div>
+        {% endif %}
+    </div>
+    <div class="col col-sm-3">
+        <input type="number" name="lines[{{ index }}][quantity]" value="{{ line.quantity }}" min="1" max="{{ max_quantity }}" step="1"
+               aria-label="Quantité" placeholder="Quantité" class="form-control{% if errors.quantity is defined %} is-invalid{% endif %}">
+        {% if errors.quantity is defined %}
+            <div class="invalid-feedback">{{ errors.quantity }}</div>
+        {% endif %}
+    </div>
+    <div class="col-auto">
+        <button type="button" class="btn btn-outline-dark app-line-remove" aria-label="Retirer la ligne" hidden>✕</button>
+    </div>
+</div>

@@ -79,3 +79,11 @@ button { padding: .5rem 1rem; cursor: pointer; }
 .app-details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin-bottom: 16px; }
 .app-details dt { color: #6c6c6c; font-weight: 400; }
 .app-details dd { margin: 0; font-weight: 600; }
+
+.app-order-form { max-width: 680px; }
+.app-order-form .form-label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.app-order-form .form-select, .app-order-form .form-control { font-size: 13px; border-color: #808080; }
+.app-order-form .is-invalid { border-color: #b00020; }
+.app-order-form .invalid-feedback { font-size: 11px; color: #b00020; }
+.app-line { margin-bottom: 8px; }
+.app-order-total { font-size: 15px; }

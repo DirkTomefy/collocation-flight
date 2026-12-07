@@ -4,11 +4,14 @@ namespace App\controllers;
 
 use App\models\OrderModel;
 use Flight;
+use InvalidArgumentException;
 
 class OrderController
 {
     private const PER_PAGE = 10;
     private const MAX_PAGE = 1000000;
+    private const MAX_LINES = 50;
+    private const MAX_QUANTITY = 1000;
 
     public function index(): void
     {
@@ -57,6 +60,136 @@ class OrderController
                 ['label' => 'Commande n° ' . $order['id'], 'url' => null],
             ],
         ]);
+    }
+
+    public function create(): void
+    {
+        $this->renderForm('', [], []);
+    }
+
+    public function store(): void
+    {
+        $customerId = OrderModel::id(input('customer_id'));
+        $lines = $this->submittedLines();
+        $errors = $this->validate($customerId, $lines);
+
+        if ($errors === []) {
+            try {
+                $orderId = OrderModel::insert($customerId, (int) $_SESSION['user_id'], $lines);
+                Flight::redirect('/orders/' . $orderId);
+                return;
+            } catch (InvalidArgumentException $e) {
+                $errors['lines'] = $e->getMessage();
+            }
+        }
+
+        Flight::response()->status(422);
+        $this->renderForm(input('customer_id'), $lines, $errors);
+    }
+
+    private function renderForm(string $customerId, array $lines, array $errors): void
+    {
+        $products = OrderModel::productOptions();
+
+        view('orders/form', [
+            'customers'    => OrderModel::customerOptions(),
+            'products'     => $products,
+            'customer_id'  => $customerId,
+            'lines'        => array_pad($lines, 3, ['product_id' => '', 'quantity' => '']),
+            'errors'       => $errors,
+            'total'        => $this->estimate($lines, $products),
+            'max_quantity' => self::MAX_QUANTITY,
+            'breadcrumb'   => [
+                ['label' => 'Accueil', 'url' => '/'],
+                ['label' => 'Commandes', 'url' => '/orders'],
+                ['label' => 'Nouvelle commande', 'url' => null],
+            ],
+        ]);
+    }
+
+    private function estimate(array $lines, array $products): int
+    {
+        $total = 0;
+        foreach ($lines as $line) {
+            $productId = OrderModel::id($line['product_id']);
+            $quantity = OrderModel::id($line['quantity']);
+
+            if (isset($products[$productId]) && $quantity !== null && $quantity <= self::MAX_QUANTITY) {
+                $total += $products[$productId]['price'] * $quantity;
+            }
+        }
+
+        return $total;
+    }
+
+    private function submittedLines(): array
+    {
+        $lines = Flight::request()->data['lines'] ?? [];
+        if ($lines instanceof \flight\util\Collection) {
+            $lines = $lines->getData();
+        }
+        if (!is_array($lines)) {
+            return [];
+        }
+
+        $lines = array_map([$this, 'cleanLine'], array_values($lines));
+
+        return array_values(array_filter($lines, fn ($line) => $line['product_id'] . $line['quantity'] !== ''));
+    }
+
+    private function cleanLine(mixed $line): array
+    {
+        $clean = [];
+        foreach (['product_id', 'quantity'] as $key) {
+            $value = is_array($line) ? ($line[$key] ?? '') : '';
+            $clean[$key] = is_string($value) ? $value : '?';
+        }
+
+        return $clean;
+    }
+
+    private function validate(?int $customerId, array $lines): array
+    {
+        $errors = [];
+
+        if ($customerId === null || !isset(OrderModel::customerOptions()[$customerId])) {
+            $errors['customer_id'] = 'Choisissez un colocataire.';
+        }
+
+        if ($lines === []) {
+            $errors['lines'] = 'Ajoutez au moins une ligne.';
+        } elseif (count($lines) > self::MAX_LINES) {
+            $errors['lines'] = 'Une commande a au plus ' . self::MAX_LINES . ' lignes.';
+        }
+
+        $products = OrderModel::productOptions();
+        foreach ($lines as $index => $line) {
+            $lineErrors = $this->lineErrors($line, $products);
+            if ($lineErrors !== []) {
+                $errors['line'][$index] = $lineErrors;
+            }
+        }
+
+        return $errors;
+    }
+
+    private function lineErrors(array $line, array $products): array
+    {
+        $errors = [];
+        $productId = OrderModel::id($line['product_id']);
+        $quantity = OrderModel::id($line['quantity']);
+
+        if ($productId === null) {
+            $errors['product_id'] = 'Choisissez un produit.';
+        } elseif (!isset($products[$productId])) {
+            $errors['product_id'] = 'Produit inconnu.';
+        }
+
+        if ($quantity === null || $quantity > self::MAX_QUANTITY) {
+            $errors['quantity'] = 'La quantité doit être un entier entre 1 et ' . self::MAX_QUANTITY . '.';
+        }
+
+        return $errors;
     }
 
     private function filters(): array
