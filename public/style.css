@@ -75,3 +75,7 @@ button { padding: .5rem 1rem; cursor: pointer; }
 .app-badge-payee { background: #e6f4ea; color: #1e6b34; }
 .app-badge-annulee { background: #fdecea; color: #b00020; }
 .app-pagination { --bs-pagination-color: #262626; --bs-pagination-active-bg: #262626; --bs-pagination-active-border-color: #262626; --bs-pagination-hover-color: #262626; }
+
+.app-details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin-bottom: 16px; }
+.app-details dt { color: #6c6c6c; font-weight: 400; }
+.app-details dd { margin: 0; font-weight: 600; }

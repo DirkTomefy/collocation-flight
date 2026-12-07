@@ -3,6 +3,51 @@
 {% block title %}Commande n° {{ order.id }} - CollocationFlight{% endblock %}
 
 {% block content %}
-    <h1 class="app-title">Commande n° {{ order.id }}</h1>
-    <p>{{ order.customer_name }} : {{ order.lines|length }} ligne(s), {{ order.total|number_format(0, ',', ' ') }} Ar.</p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="app-title mb-0">Commande n° {{ order.id }}</h1>
+        {% include 'partials/status.twig' with { status: order.status } only %}
+        <a href="/orders" class="btn btn-outline-dark btn-sm ms-auto">Retour à la liste</a>
+    </div>
+
+    <dl class="app-details">
+        <dt>Colocataire</dt>
+        <dd>{{ order.customer_name }}</dd>
+        <dt>Saisie par</dt>
+        <dd>{{ order.user_name }}</dd>
+        <dt>Date</dt>
+        <dd>{{ order.created_at|date('d/m/Y') }}</dd>
+    </dl>
+
+    {% if order.lines is empty %}
+        <p class="app-empty">Aucune ligne</p>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-bordered app-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Produit</th>
+                        <th scope="col" class="text-end">Quantité</th>
+                        <th scope="col" class="text-end">Prix unitaire</th>
+                        <th scope="col" class="text-end">Montant</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in order.lines %}
+                        <tr>
+                            <td>{{ line.product_name }}</td>
+                            <td class="text-end">{{ line.quantity }}</td>
+                            <td class="text-end text-nowrap">{{ line.unit_price|number_format(0, ',', ' ') }} Ar</td>
+                            <td class="text-end text-nowrap">{{ line.amount|number_format(0, ',', ' ') }} Ar</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="3" class="text-end">Total</th>
+                        <td class="text-end text-nowrap fw-semibold">{{ order.total|number_format(0, ',', ' ') }} Ar</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
 {% endblock %}

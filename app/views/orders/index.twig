@@ -62,11 +62,11 @@
                 <tbody>
                     {% for order in orders %}
                         <tr>
-                            <td>{{ order.id }}</td>
+                            <td><a href="/orders/{{ order.id }}" aria-label="Voir la commande n° {{ order.id }}">{{ order.id }}</a></td>
                             <td>{{ order.created_at|date('d/m/Y') }}</td>
                             <td>{{ order.customer_name }}</td>
                             <td class="text-nowrap">{{ order.total|number_format(0, ',', ' ') }} Ar</td>
-                            <td><span class="app-badge app-badge-{{ order.status }}">{{ labels[order.status] }}</span></td>
+                            <td>{% include 'partials/status.twig' with { status: order.status } only %}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
