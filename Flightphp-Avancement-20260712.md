@@ -30,7 +30,7 @@
 | 5 | Modèle de données et base SQLite | Terminé | 07-12-2026 |
 | 6 | Première entité de bout en bout (clients) | À faire | 07-12-2026 (prévu) |
 | 7 | Authentification et rôles | Terminé | 08-12-2026 |
-| 8 | Maquettes et retours visuels | À faire | 08-12-2026 (prévu) |
+| 8 | Maquettes et retours visuels | En cours | 08-12-2026 (prévu) |
 | 9 | Jalon de fin de séance | À faire | 08-12-2026 (prévu) |
 
 ---
@@ -187,10 +187,16 @@ Voici une version plus courte, avec 2-3 p’tites fautes de frappe volontaires p
 
 - [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
 - [x] Messages de succès et d'erreur présents
-- [] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :**
+
+- Couleurs : fond blanc, menu gris clair (`#f2f2f2`), texte et boutons principaux gris foncé (`#262626`), erreurs et suppression en rouge (`#b00020`).
+- Statuts des commandes : orange (en cours), bleu (livrée), vert (payée), rouge (annulée), toujours avec le texte.
+- Police : Inter (Google Fonts), 13 px pour le texte courant.
+- Composants : Bootstrap et vues partielles Twig communes (menu, pagination, statut, messages) ; fil d'Ariane, cartes à coins arrondis, tableaux homogènes.
+- Maquettes Figma exportées dans `maquette/`.
 
 ---
 
