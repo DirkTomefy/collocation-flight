@@ -113,8 +113,10 @@ class OrderModel
         }
 
         Flight::db()->transaction(function ($db) use ($orderId, $lines) {
-            if ($db->update('orders', ['updated_at' => gmdate('Y-m-d H:i:s')], 'id = ?', [$orderId]) !== 1) {
-                throw new InvalidArgumentException('Commande inconnue.');
+            $data = ['updated_at' => gmdate('Y-m-d H:i:s')];
+
+            if ($db->update('orders', $data, 'id = ? AND status = ?', [$orderId, 'draft']) !== 1) {
+                throw new InvalidArgumentException('Cette commande ne peut plus être modifiée.');
             }
 
             $prices = self::copiedPrices($orderId);
