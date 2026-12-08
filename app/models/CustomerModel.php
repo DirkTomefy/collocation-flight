@@ -103,4 +103,15 @@ public static function update(int $id, string $name, ?string $phone = null, ?str
 
         return $value === '' ? null : $value;
     }
+    public static function delete(int $id): bool
+    {
+        $statement = Flight::db()->runQuery(
+            'UPDATE customers SET estValide = 0 WHERE id = ?',
+            [$id]
+        );
+
+        return $statement->rowCount() === 1;
+    }
+    
+
 }
