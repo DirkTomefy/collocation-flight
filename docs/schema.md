@@ -1,18 +1,20 @@
 # Modèle de données
 
+![Schéma du modèle de données](schema.png)
+
 ```mermaid
 erDiagram
-    users ||--o{ orders : saisit
-    customers ||--o{ orders : passe
-    orders ||--|{ order_lines : contient
-    products ||--o{ order_lines : concerne
-    categories ||--o{ products : classe
+    users ||--o{ orders : "saisit (RESTRICT)"
+    customers ||--o{ orders : "passe (RESTRICT)"
+    orders ||--|{ order_lines : "contient (CASCADE)"
+    products ||--o{ order_lines : "concerne (RESTRICT)"
+    categories ||--o{ products : "classe (RESTRICT)"
 
     users { int id PK
             text name
             text email UK
             text password_hash
-            text role
+            text role "user, gestionnaire, admin"
             int failed_attempts
             text locked_until
             text created_at }
@@ -27,18 +29,18 @@ erDiagram
     products { int id PK
                int category_id FK
                text name UK
-               int price
-               int available
+               int price "supérieur à 0"
+               int available "0 ou 1"
                text created_at }
     orders { int id PK
              int customer_id FK
              int user_id FK
-             text status
+             text status "en_cours, livree, payee, annulee"
              text created_at
              text updated_at }
     order_lines { int id PK
                   int order_id FK
                   int product_id FK
-                  int quantity
-                  int unit_price }
+                  int quantity "supérieur à 0"
+                  int unit_price "supérieur à 0" }
 ```
