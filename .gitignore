@@ -2,4 +2,4 @@
 *.log
 .vscode/
 .idea/
-/storage/*.sqlite
+
