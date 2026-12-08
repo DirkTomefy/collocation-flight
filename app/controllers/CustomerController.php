@@ -65,7 +65,35 @@ class CustomerController
         $this->renderForm(null, [], []);
     }
 
-    
+    public function store(): void
+    {
+        $data   = $this->submitted();
+        $errors = $this->validate($data);
+
+        if ($errors !== []) {
+            Flight::response()->status(422);
+            $this->renderForm(null, $data, $errors);
+            return;
+        }
+
+        $id = CustomerModel::insert($data['name'], $data['phone'], $data['address']);
+
+        flash('success', 'Client enregistré.');
+        Flight::redirect('/customers/' . $id);
+    }
+
+    public function edit(string $id): void
+    {
+        $customer = CustomerModel::findById((int) $id);
+
+        if ($customer === null) {
+            Flight::notFound();
+            return;
+        }
+
+        $this->renderForm($customer, $customer, []);
+    }
+
 
     private function renderForm(?array $customer, array $values, array $errors): void
     {
