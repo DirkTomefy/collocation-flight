@@ -1,0 +1,38 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ customer is null ? 'Nouveau client' : 'Modifier ' ~ customer.name }} - CollocationFlight{% endblock %}
+
+{% block content %}
+    {% set action = customer is null ? '/customers' : '/customers/' ~ customer.id %}
+    {% set cancel = customer is null ? '/customers' : '/customers/' ~ customer.id %}
+
+    <h1 class="app-title mb-3">{{ customer is null ? 'Nouveau client' : 'Modifier le client' }}</h1>
+
+    <form method="post" action="{{ action }}" class="app-form" novalidate>
+        {{ csrf_field() }}
+
+        <div class="mb-3">
+            <label class="form-label" for="name">Nom <span aria-hidden="true">*</span></label>
+            <input id="name" type="text" name="name" value="{{ values.name }}" maxlength="80"
+                   class="form-control{{ errors.name is defined ? ' is-invalid' }}" required>
+            {% if errors.name is defined %}<div class="invalid-feedback">{{ errors.name }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="phone">Téléphone</label>
+            <input id="phone" type="text" name="phone" value="{{ values.phone }}" maxlength="30"
+                   class="form-control{{ errors.phone is defined ? ' is-invalid' }}">
+            {% if errors.phone is defined %}<div class="invalid-feedback">{{ errors.phone }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="address">Adresse</label>
+            <input id="address" type="text" name="address" value="{{ values.address }}" maxlength="255"
+                   class="form-control{{ errors.address is defined ? ' is-invalid' }}">
+            {% if errors.address is defined %}<div class="invalid-feedback">{{ errors.address }}</div>{% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-dark">Enregistrer</button>
+        <a href="{{ cancel }}" class="btn btn-outline-dark">Annuler</a>
+    </form>
+{% endblock %}
