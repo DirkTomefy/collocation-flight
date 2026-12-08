@@ -5,6 +5,7 @@
 ```mermaid
 erDiagram
     users ||--o{ orders : "saisit (RESTRICT)"
+    users ||--o{ tokens : "possède (CASCADE)"
     customers ||--o{ orders : "passe (RESTRICT)"
     orders ||--|{ order_lines : "contient (CASCADE)"
     products ||--o{ order_lines : "concerne (RESTRICT)"
@@ -43,4 +44,10 @@ erDiagram
                   int product_id FK
                   int quantity "supérieur à 0"
                   int unit_price "supérieur à 0" }
+    tokens { int id PK
+             int user_id FK
+             text token_hash UK
+             text expires_at
+             text used_at
+             text created_at }
 ```
