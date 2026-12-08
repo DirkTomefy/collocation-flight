@@ -256,9 +256,23 @@ class OrderModel
         ];
         $values = array_filter($values, fn ($value) => $value !== null);
 
-        $where = $values ? 'WHERE ' . implode(' AND ', array_keys($values)) : '';
+        $conditions = array_keys($values);
+        $params = array_values($values);
+        $term = self::term($filters['q'] ?? null);
 
-        return [$where, array_values($values)];
+        if ($term !== null) {
+            $conditions[] = "(o.id = ? OR o.customer_id IN (SELECT id FROM customers WHERE name LIKE ? ESCAPE '!'))";
+            array_push($params, $term, '%' . strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%');
+        }
+
+        return [$conditions ? 'WHERE ' . implode(' AND ', $conditions) : '', $params];
+    }
+
+    public static function term(mixed $value): ?string
+    {
+        $term = is_string($value) ? mb_substr(trim($value), 0, 100) : '';
+
+        return $term === '' ? null : $term;
     }
 
     public static function status(mixed $value): ?string
