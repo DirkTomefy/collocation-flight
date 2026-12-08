@@ -58,6 +58,7 @@ class OrderController
             'statuses'          => array_diff(OrderModel::TRANSITIONS[$order['status']], ['cancelled']),
             'can_cancel'        => AuthMiddleware::currentRole() !== 'user' && $this->isCancellable($order['status']),
             'can_change_status' => $this->canChangeStatus((int) $order['user_id']),
+            'can_edit'          => $order['status'] === 'draft' && $this->canChangeStatus((int) $order['user_id']),
             'can_delete'        => AuthMiddleware::currentRole() !== 'user',
             'breadcrumb' => [
                 ['label' => 'Accueil', 'url' => '/'],

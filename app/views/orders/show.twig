@@ -7,6 +7,9 @@
         <h1 class="app-title mb-0">Commande n° {{ order.id }}</h1>
         {% include 'partials/status.twig' with { status: order.status } only %}
         <a href="/orders" class="btn btn-outline-dark btn-sm ms-auto">Retour à la liste</a>
+        {% if can_edit %}
+            <a href="/orders/{{ order.id }}/edit" class="btn btn-dark btn-sm">Modifier</a>
+        {% endif %}
         {% if can_cancel %}
             <a href="/orders/{{ order.id }}/cancel" class="btn btn-outline-dark btn-sm">Annuler la commande</a>
         {% endif %}
