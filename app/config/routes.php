@@ -21,6 +21,8 @@ Flight::group('', function () {
     Flight::route('GET /orders', [OrderController::class, 'index']);
     Flight::route('GET /orders/new', [OrderController::class, 'create']);
     Flight::route('POST /orders', [OrderController::class, 'store']);
+    Flight::route('GET /orders/@id:[0-9]+/edit', [OrderController::class, 'edit']);
+    Flight::route('POST /orders/@id:[0-9]+', [OrderController::class, 'update']);
     Flight::route('POST /orders/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
     Flight::route('GET /orders/@id:[0-9]+', [OrderController::class, 'show']);
 

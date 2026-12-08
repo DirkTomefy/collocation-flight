@@ -106,7 +106,52 @@ class OrderModel
         });
     }
 
-    private static function insertLine(int $orderId, mixed $line): void
+    public static function updateLines(int $orderId, array $lines): void
+    {
+        if ($lines === []) {
+            throw new InvalidArgumentException('Une commande a au moins une ligne.');
+        }
+
+        Flight::db()->transaction(function ($db) use ($orderId, $lines) {
+            $data = ['updated_at' => gmdate('Y-m-d H:i:s')];
+
+            if ($db->update('orders', $data, 'id = ? AND status = ?', [$orderId, 'draft']) !== 1) {
+                throw new InvalidArgumentException('Cette commande ne peut plus être modifiée.');
+            }
+
+            $prices = self::copiedPrices($orderId);
+            $db->delete('order_lines', 'order_id = ?', [$orderId]);
+
+            foreach ($lines as $line) {
+                self::insertLine($orderId, $line, self::takePrice($prices, $line));
+            }
+        });
+    }
+
+    private static function copiedPrices(int $orderId): array
+    {
+        $prices = [];
+        $sql = 'SELECT product_id, unit_price FROM order_lines WHERE order_id = ? ORDER BY id';
+
+        foreach (Flight::db()->fetchAll($sql, [$orderId]) as $row) {
+            $prices[(int) $row['product_id']][] = (int) $row['unit_price'];
+        }
+
+        return $prices;
+    }
+
+    private static function takePrice(array &$prices, mixed $line): ?int
+    {
+        $productId = self::id($line['product_id'] ?? null);
+
+        if (!isset($prices[$productId])) {
+            return null;
+        }
+
+        return count($prices[$productId]) > 1 ? array_shift($prices[$productId]) : $prices[$productId][0];
+    }
+
+    private static function insertLine(int $orderId, mixed $line, ?int $unitPrice = null): void
     {
         $productId = self::id($line['product_id'] ?? null);
         $quantity  = self::id($line['quantity'] ?? null);
@@ -117,8 +162,8 @@ class OrderModel
 
         $statement = Flight::db()->runQuery(
             'INSERT INTO order_lines (order_id, product_id, quantity, unit_price)
-             SELECT ?, id, ?, price FROM products WHERE id = ?',
-            [$orderId, $quantity, $productId]
+             SELECT ?, id, ?, COALESCE(CAST(? AS INTEGER), price) FROM products WHERE id = ?',
+            [$orderId, $quantity, $unitPrice, $productId]
         );
 
         if ($statement->rowCount() !== 1) {

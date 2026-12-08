@@ -1,27 +1,31 @@
 {% extends 'layout.twig' %}
 
-{% block title %}Nouvelle commande - CollocationFlight{% endblock %}
+{% block title %}{{ order ? 'Modifier la commande n° ' ~ order.id : 'Nouvelle commande' }} - CollocationFlight{% endblock %}
 
 {% block content %}
     <div class="app-order-form">
-        <h1 class="app-title">Nouvelle commande</h1>
+        <h1 class="app-title">{{ order ? 'Modifier la commande n° ' ~ order.id : 'Nouvelle commande' }}</h1>
 
-        <form method="post" action="/orders" novalidate id="order-form">
+        <form method="post" action="{{ order ? '/orders/' ~ order.id : '/orders' }}" novalidate id="order-form">
             {{ csrf_field() }}
 
-            <div class="mb-3">
-                <label for="customer_id" class="form-label">Colocataire</label>
-                <select id="customer_id" name="customer_id" class="form-select{% if errors.customer_id is defined %} is-invalid{% endif %}"
-                        {% if errors.customer_id is defined %}aria-invalid="true" aria-describedby="customer_id-error"{% endif %}>
-                    <option value="">Choisir un colocataire</option>
-                    {% for id, name in customers %}
-                        <option value="{{ id }}"{% if customer_id == id %} selected{% endif %}>{{ name }}</option>
-                    {% endfor %}
-                </select>
-                {% if errors.customer_id is defined %}
-                    <div id="customer_id-error" class="invalid-feedback">{{ errors.customer_id }}</div>
-                {% endif %}
-            </div>
+            {% if order %}
+                <p>Colocataire : <strong>{{ order.customer_name }}</strong></p>
+            {% else %}
+                <div class="mb-3">
+                    <label for="customer_id" class="form-label">Colocataire</label>
+                    <select id="customer_id" name="customer_id" class="form-select{% if errors.customer_id is defined %} is-invalid{% endif %}"
+                            {% if errors.customer_id is defined %}aria-invalid="true" aria-describedby="customer_id-error"{% endif %}>
+                        <option value="">Choisir un colocataire</option>
+                        {% for id, name in customers %}
+                            <option value="{{ id }}"{% if customer_id == id %} selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.customer_id is defined %}
+                        <div id="customer_id-error" class="invalid-feedback">{{ errors.customer_id }}</div>
+                    {% endif %}
+                </div>
+            {% endif %}
 
             <fieldset class="mb-3">
                 <legend class="form-label">Lignes</legend>
@@ -42,7 +46,7 @@
             <p class="app-order-total">Total : <strong id="order-total" aria-live="polite">{{ total|number_format(0, ',', ' ') }} Ar</strong></p>
 
             <button type="submit" class="btn btn-dark">Enregistrer la commande</button>
-            <a href="/orders" class="btn btn-link">Annuler</a>
+            <a href="{{ order ? '/orders/' ~ order.id : '/orders' }}" class="btn btn-link">Annuler</a>
         </form>
 
         <template id="line-template">
