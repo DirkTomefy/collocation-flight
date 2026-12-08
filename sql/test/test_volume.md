@@ -4,7 +4,7 @@ Date : 08-12-2026
 
 ## Données
 
-50 030 commandes et 100 061 lignes : `sql/schema.sql`, `sql/seed.sql`, puis `sql/seed_volume.sql`.
+50 030 commandes et 100 061 lignes : `sql/schema.sql`, `sql/seed.sql`, puis `sql/test/seed_volume.sql`.
 
 ## Conditions
 
@@ -39,6 +39,6 @@ Toutes les réponses sont en HTTP 200, sans erreur serveur.
 rm -f storage/database.sqlite
 sqlite3 -bail storage/database.sqlite < sql/schema.sql
 sqlite3 -bail storage/database.sqlite < sql/seed.sql
-sqlite3 -bail storage/database.sqlite < sql/seed_volume.sql
+sqlite3 -bail storage/database.sqlite < sql/test/seed_volume.sql
 php -S localhost:8000 -t public
 ```

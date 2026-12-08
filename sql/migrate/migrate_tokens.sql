@@ -1,5 +1,5 @@
 -- Ajoute la table tokens à une base existante, sans toucher aux autres tables.
--- sqlite3 -bail storage/database.sqlite < sql/migrate_tokens.sql
+-- sqlite3 -bail storage/database.sqlite < sql/migrate/migrate_tokens.sql
 CREATE TABLE IF NOT EXISTS tokens (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

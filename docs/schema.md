@@ -24,7 +24,8 @@ erDiagram
                 text phone
                 text address
                 text created_at
-                text updated_at }
+                text updated_at
+                int estValide "1 actif, 0 désactivé" }
     categories { int id PK
                  text name UK }
     products { int id PK

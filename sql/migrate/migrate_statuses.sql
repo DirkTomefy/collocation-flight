@@ -1,6 +1,6 @@
 -- Remplace les anciens statuts des commandes par ceux du niveau 2.
 -- en_cours -> draft, livree et payee -> delivered, annulee -> cancelled
--- Sauvegarder la base avant, puis : sqlite3 -bail storage/database.sqlite < sql/migrate_statuses.sql
+-- Sauvegarder la base avant, puis : sqlite3 -bail storage/database.sqlite < sql/migrate/migrate_statuses.sql
 -- Les clés étrangères restent coupées : sinon DROP TABLE orders effacerait les lignes (CASCADE).
 PRAGMA foreign_keys = OFF;
 BEGIN;

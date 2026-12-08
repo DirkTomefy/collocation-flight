@@ -17,7 +17,8 @@ CREATE TABLE customers (
   phone      TEXT NULL,
   address    TEXT NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TEXT NULL
+  updated_at TEXT NULL,
+  estValide  INTEGER NOT NULL DEFAULT 1 CHECK (estValide IN (0,1))
 );
 CREATE INDEX idx_customers_name ON customers(name);
 
