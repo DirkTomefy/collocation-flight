@@ -1,0 +1,27 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mot de passe oublié - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="card app-card app-card-login mx-auto">
+        <div class="card-body">
+            <h1>Mot de passe oublié</h1>
+            {% if sent %}
+                <div class="app-flash app-flash-warning" role="status">Si un compte correspond à cette adresse, un lien valable 1 heure vient d'être envoyé.</div>
+            {% endif %}
+            {% if error %}
+                <div class="app-flash app-flash-error" role="alert">✕ {{ error }}</div>
+            {% endif %}
+            <form method="post" action="/forgot-password" novalidate>
+                {{ csrf_field() }}
+                <div class="mb-field">
+                    <label for="email" class="form-label">E-mail</label>
+                    <input id="email" name="email" type="email" autocomplete="username" required
+                           placeholder="vous@exemple.com" value="{{ email }}" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-dark">Recevoir un lien</button>
+            </form>
+            <p class="app-card-foot"><a href="/login">Retour à la connexion</a></p>
+        </div>
+    </div>
+{% endblock %}

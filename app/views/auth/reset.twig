@@ -1,0 +1,28 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Nouveau mot de passe - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="card app-card app-card-login mx-auto">
+        <div class="card-body">
+            <h1>Nouveau mot de passe</h1>
+            <form method="post" action="/reset-password" novalidate>
+                {{ csrf_field() }}
+                <input type="hidden" name="token" value="{{ token }}">
+                {% for key, label in { password: 'Mot de passe', password_confirm: 'Confirmer le mot de passe' } %}
+                    {% set error = errors[key]|default(null) %}
+                    <div class="mb-field">
+                        <label for="{{ key }}" class="form-label">{{ label }}</label>
+                        <input id="{{ key }}" name="{{ key }}" type="password" autocomplete="new-password" required
+                               class="form-control{% if error %} is-invalid{% endif %}"
+                               {% if error %}aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %}>
+                        {% if error %}
+                            <div id="{{ key }}-error" class="invalid-feedback">{{ error }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-dark">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

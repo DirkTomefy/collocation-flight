@@ -84,15 +84,26 @@ class UserModel
             $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
         }
 
+        return $errors + self::passwordErrors($password, $confirm);
+    }
+
+    public static function passwordErrors(string $password, string $confirm): array
+    {
         if (strlen($password) < 8) {
-            $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
-        } elseif (strlen($password) > 72) {
-            $errors['password'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
-        } elseif ($password !== $confirm) {
-            $errors['password_confirm'] = 'Les deux mots de passe ne correspondent pas.';
+            return ['password' => 'Le mot de passe doit contenir au moins 8 caractères.'];
+        }
+        if (strlen($password) > 72) {
+            return ['password' => 'Le mot de passe ne doit pas dépasser 72 caractères.'];
         }
 
-        return $errors;
+        return $password === $confirm ? [] : ['password_confirm' => 'Les deux mots de passe ne correspondent pas.'];
+    }
+
+    public static function updatePassword(int $userId, string $password): void
+    {
+        $data = ['password_hash' => password_hash($password, PASSWORD_DEFAULT)];
+        Flight::db()->update('users', $data, 'id = ?', [$userId]);
+        self::clearFailures($userId);
     }
 
    public static function authenticate(string $email, string $password)

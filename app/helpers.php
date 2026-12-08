@@ -37,6 +37,16 @@ function csrf_field(): string
         . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
 }
 
+function send_mail(string $to, string $subject, string $body): void
+{
+    $to = str_replace(["\r", "\n"], '', $to);
+    $mail = '[' . gmdate('Y-m-d H:i:s') . " UTC]\nÀ : $to\nObjet : $subject\n$body\n\n";
+
+    if (file_put_contents(__DIR__ . '/../storage/mails.log', $mail, FILE_APPEND | LOCK_EX) === false) {
+        throw new RuntimeException('Écriture impossible dans storage/mails.log.');
+    }
+}
+
 function flash(string $type, string $message): void
 {
     $_SESSION['_flash'][] = [

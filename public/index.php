@@ -25,6 +25,7 @@ Flight::register('db', \flight\database\SimplePdo::class, [ $config['db']['dsn']
 });
 
 require __DIR__ . '/../app/config/twig.php';
+Flight::set('app.url', $config['app']['url']);
 Flight::set('flight.log_errors', true);
 
 Flight::map('notFound', function () {
