@@ -163,5 +163,22 @@ class UserModel
  
         return max(1, (int) ceil($seconds / 60));
     }
- 
+
+    public static function findAll(int $page = 1, int $perPage = 10): array
+    {
+        $perPage = min(max(1, $perPage), 100);
+        $offset  = (max(1, $page) - 1) * $perPage;
+
+        $total = (int) Flight::db()->fetchField('SELECT COUNT(*) FROM users', []);
+
+        $rows = Flight::db()->fetchAll(
+            'SELECT id, name, email, role, failed_attempts, locked_until, created_at
+             FROM users
+             ORDER BY name COLLATE NOCASE, id
+             LIMIT CAST(? AS INTEGER) OFFSET CAST(? AS INTEGER)',
+            [$perPage, $offset]
+        );
+
+        return ['rows' => $rows, 'total' => $total];
+    }
 }
