@@ -8,7 +8,14 @@ use InvalidArgumentException;
 
 class OrderModel
 {
-    public const STATUSES = ['en_cours', 'livree', 'payee', 'annulee'];
+    public const STATUSES = ['draft', 'validated', 'delivered', 'cancelled'];
+
+    public const TRANSITIONS = [
+        'draft'     => ['validated', 'cancelled'],
+        'validated' => ['delivered', 'cancelled'],
+        'delivered' => [],
+        'cancelled' => [],
+    ];
 
     public const SORTS = [
         'date'     => 'o.created_at',
@@ -119,6 +126,13 @@ class OrderModel
         }
     }
 
+    public static function findStatus(int $id): ?string
+    {
+        $row = Flight::db()->fetchRow('SELECT status FROM orders WHERE id = ?', [$id]);
+
+        return $row === null ? null : $row['status'];
+    }
+
     public static function findOwnerId(int $id): ?int
     {
         $row = Flight::db()->fetchRow('SELECT user_id FROM orders WHERE id = ?', [$id]);
@@ -126,9 +140,15 @@ class OrderModel
         return $row === null ? null : (int) $row['user_id'];
     }
 
-    public static function updateStatus(int $id, string $status): void
+    public static function updateStatus(int $id, string $from, string $to): bool
     {
-        Flight::db()->update('orders', ['status' => $status, 'updated_at' => gmdate('Y-m-d H:i:s')], 'id = ?', [$id]);
+        if (!in_array($to, self::TRANSITIONS[$from] ?? [], true)) {
+            return false;
+        }
+
+        $data = ['status' => $to, 'updated_at' => gmdate('Y-m-d H:i:s')];
+
+        return Flight::db()->update('orders', $data, 'id = ? AND status = ?', [$id, $from]) === 1;
     }
 
     public static function delete(int $id): void

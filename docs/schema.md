@@ -35,7 +35,7 @@ erDiagram
     orders { int id PK
              int customer_id FK
              int user_id FK
-             text status "en_cours, livree, payee, annulee"
+             text status "draft, validated, delivered, cancelled"
              text created_at
              text updated_at }
     order_lines { int id PK

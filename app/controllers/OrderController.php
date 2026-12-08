@@ -55,7 +55,7 @@ class OrderController
 
         view('orders/show', [
             'order'             => $order,
-            'statuses'          => OrderModel::STATUSES,
+            'statuses'          => OrderModel::TRANSITIONS[$order['status']],
             'can_change_status' => $this->canChangeStatus((int) $order['user_id']),
             'can_delete'        => AuthMiddleware::currentRole() !== 'user',
             'breadcrumb' => [
@@ -112,7 +112,10 @@ class OrderController
             Flight::halt(422, 'Statut inconnu.');
         }
 
-        OrderModel::updateStatus($orderId, $status);
+        if (!OrderModel::updateStatus($orderId, OrderModel::findStatus($orderId), $status)) {
+            Flight::halt(422, 'Changement de statut non autorisé.');
+        }
+
         Flight::redirect('/orders/' . $orderId);
     }
 
