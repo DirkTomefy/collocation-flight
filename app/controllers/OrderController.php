@@ -92,6 +92,37 @@ class OrderController
         $this->renderForm(input('customer_id'), $lines, $errors);
     }
 
+    public function edit(string $id): void
+    {
+        $order = $this->editableOrder($id);
+        $lines = array_map(fn ($line) => [
+            'product_id' => (string) $line['product_id'],
+            'quantity'   => (string) $line['quantity'],
+        ], $order['lines']);
+
+        $this->renderForm((string) $order['customer_id'], $lines, [], $order);
+    }
+
+    public function update(string $id): void
+    {
+        $order = $this->editableOrder($id);
+        $lines = $this->submittedLines();
+        $errors = $this->validate((int) $order['customer_id'], $lines);
+
+        if ($errors === []) {
+            try {
+                OrderModel::updateLines((int) $order['id'], $lines);
+                Flight::redirect('/orders/' . $order['id']);
+                return;
+            } catch (InvalidArgumentException $e) {
+                $errors['lines'] = $e->getMessage();
+            }
+        }
+
+        Flight::response()->status(422);
+        $this->renderForm((string) $order['customer_id'], $lines, $errors, $order);
+    }
+
     public function updateStatus(string $id): void
     {
         $orderId = OrderModel::id($id);
@@ -201,16 +232,42 @@ class OrderController
         return in_array('cancelled', OrderModel::TRANSITIONS[$status], true);
     }
 
+    private function editableOrder(string $id): array
+    {
+        $orderId = OrderModel::id($id);
+        $order = $orderId === null ? null : OrderModel::findWithLines($orderId);
+
+        if ($order === null) {
+            Flight::halt(404, twig()->render('errors/404.twig'));
+        }
+
+        if (!$this->canChangeStatus((int) $order['user_id'])) {
+            Flight::halt(403, twig()->render('errors/403.twig', [
+                'message' => 'Vous ne pouvez modifier que vos commandes.',
+            ]));
+        }
+
+        if ($order['status'] !== 'draft') {
+            Flight::halt(422, 'Seule une commande en brouillon peut être modifiée.');
+        }
+
+        return $order;
+    }
+
     private function canChangeStatus(int $ownerId): bool
     {
         return AuthMiddleware::currentRole() !== 'user' || $ownerId === (int) $_SESSION['user_id'];
     }
 
-    private function renderForm(string $customerId, array $lines, array $errors): void
+    private function renderForm(string $customerId, array $lines, array $errors, ?array $order = null): void
     {
         $products = OrderModel::productOptions();
+        foreach ($order['lines'] ?? [] as $line) {
+            $products[$line['product_id']]['price'] = $line['unit_price'];
+        }
 
         view('orders/form', [
+            'order'        => $order,
             'customers'    => OrderModel::customerOptions(),
             'products'     => $products,
             'customer_id'  => $customerId,
@@ -218,12 +275,26 @@ class OrderController
             'errors'       => $errors,
             'total'        => $this->estimate($lines, $products),
             'max_quantity' => self::MAX_QUANTITY,
-            'breadcrumb'   => [
-                ['label' => 'Accueil', 'url' => '/'],
-                ['label' => 'Commandes', 'url' => '/orders'],
-                ['label' => 'Nouvelle commande', 'url' => null],
-            ],
+            'breadcrumb'   => $this->formBreadcrumb($order),
         ]);
+    }
+
+    private function formBreadcrumb(?array $order): array
+    {
+        $trail = [
+            ['label' => 'Accueil', 'url' => '/'],
+            ['label' => 'Commandes', 'url' => '/orders'],
+        ];
+
+        if ($order === null) {
+            return [...$trail, ['label' => 'Nouvelle commande', 'url' => null]];
+        }
+
+        return [
+            ...$trail,
+            ['label' => 'Commande n° ' . $order['id'], 'url' => '/orders/' . $order['id']],
+            ['label' => 'Modifier', 'url' => null],
+        ];
     }
 
     private function estimate(array $lines, array $products): int
