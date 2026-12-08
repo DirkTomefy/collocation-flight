@@ -60,7 +60,7 @@ class CustomerController
     }
 
 
-        public function create(): void
+    public function create(): void
     {
         $this->renderForm(null, [], []);
     }
@@ -171,4 +171,14 @@ class CustomerController
         return $errors;
     }
 
+    public function destroy(string $id): void
+    {
+        if (!CustomerModel::delete((int) $id)) {
+            Flight::notFound();
+            return;
+        }
+
+        flash('success', 'Client désactivé.');
+        Flight::redirect('/customers');
+    }
 }
