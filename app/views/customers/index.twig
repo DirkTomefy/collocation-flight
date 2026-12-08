@@ -44,7 +44,13 @@
                             <td>{{ customer.created_at|date('d/m/Y') }}</td>
                             <td class="text-nowrap text-end">
                                 <a href="/customers/{{ customer.id }}/edit" class="btn btn-outline-dark btn-sm">Modifier</a>
+                                <form method="post" action="/customers/{{ customer.id }}/delete" class="d-inline"
+                                    onsubmit="return confirm('Désactiver ce client ?');">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
+                                </form>
                             </td>
+                            
                         </tr>
                     {% endfor %}
                 </tbody>
