@@ -2,7 +2,7 @@
     {% set manager = current_user.role in ['gestionnaire', 'admin'] %}
     {% set links = [
         { url: '/', label: 'Accueil', show: true },
-        { url: '/customers', label: 'Colocataires', show: true },
+        { url: '/customers', label: 'Clients/Colocataires', show: true },
         { url: '/products', label: 'Produits', show: true },
         { url: '/orders', label: 'Commandes', show: true },
         { url: '/dashboard', label: 'Tableau de bord', show: manager },
