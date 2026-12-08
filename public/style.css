@@ -70,10 +70,10 @@ button { padding: .5rem 1rem; cursor: pointer; }
 .app-table thead th { background: #f2f2f2; font-weight: 600; white-space: nowrap; }
 .app-table thead a { color: #262626; text-decoration: none; }
 .app-badge { display: inline-block; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
-.app-badge-en_cours { background: #fff4e5; color: #8a5200; }
-.app-badge-livree { background: #e8f0fe; color: #174ea6; }
-.app-badge-payee { background: #e6f4ea; color: #1e6b34; }
-.app-badge-annulee { background: #fdecea; color: #b00020; }
+.app-badge-draft { background: #fff4e5; color: #8a5200; }
+.app-badge-validated { background: #e8f0fe; color: #174ea6; }
+.app-badge-delivered { background: #e6f4ea; color: #1e6b34; }
+.app-badge-cancelled { background: #fdecea; color: #b00020; }
 .app-pagination { --bs-pagination-color: #262626; --bs-pagination-active-bg: #262626; --bs-pagination-active-border-color: #262626; --bs-pagination-hover-color: #262626; }
 
 .app-details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin-bottom: 16px; }

@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 class OrderModel
 {
-    public const STATUSES = ['en_cours', 'livree', 'payee', 'annulee'];
+    public const STATUSES = ['draft', 'validated', 'delivered', 'cancelled'];
 
     public const SORTS = [
         'date'     => 'o.created_at',

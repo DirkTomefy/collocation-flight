@@ -26,7 +26,7 @@
             {{ csrf_field() }}
             <label for="status">Statut
                 <select id="status" name="status" class="form-select form-select-sm">
-                    {% set labels = { en_cours: 'En cours', livree: 'Livrée', payee: 'Payée', annulee: 'Annulée' } %}
+                    {% set labels = { draft: 'Brouillon', validated: 'Validée', delivered: 'Livrée', cancelled: 'Annulée' } %}
                     {% for status in statuses %}
                         <option value="{{ status }}"{% if order.status == status %} selected{% endif %}>{{ labels[status] }}</option>
                     {% endfor %}

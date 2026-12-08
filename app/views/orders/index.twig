@@ -2,7 +2,7 @@
 
 {% block title %}Commandes - CollocationFlight{% endblock %}
 
-{% set labels = { en_cours: 'En cours', livree: 'Livrée', payee: 'Payée', annulee: 'Annulée' } %}
+{% set labels = { draft: 'Brouillon', validated: 'Validée', delivered: 'Livrée', cancelled: 'Annulée' } %}
 
 {% block content %}
     {% set active = filters|filter(value => value != '') %}
