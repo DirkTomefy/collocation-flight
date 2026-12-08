@@ -53,7 +53,7 @@ class CustomerModel
                     COALESCE(v.orders_count, 0) AS orders_count
              FROM customers c
              LEFT JOIN customer_order_counts v ON v.customer_id = c.id
-             WHERE c.id = ?',
+             WHERE c.id = ? AND estValide=1',
             [$id]
         );
 
