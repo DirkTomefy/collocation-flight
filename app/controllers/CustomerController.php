@@ -58,4 +58,64 @@ class CustomerController
     {
         return mb_substr(trim(query('q')), 0, self::MAX_KEYWORD);
     }
+
+
+        public function create(): void
+    {
+        $this->renderForm(null, [], []);
+    }
+
+    
+
+    private function renderForm(?array $customer, array $values, array $errors): void
+    {
+        $breadcrumb = [
+            ['label' => 'Accueil', 'url' => '/'],
+            ['label' => 'Clients', 'url' => '/customers'],
+        ];
+
+        if ($customer === null) {
+            $breadcrumb[] = ['label' => 'Nouveau client', 'url' => null];
+        } else {
+            $breadcrumb[] = ['label' => $customer['name'], 'url' => '/customers/' . $customer['id']];
+            $breadcrumb[] = ['label' => 'Modifier', 'url' => null];
+        }
+
+        view('customers/form', [
+            'customer'   => $customer,
+            'values'     => $values + ['name' => '', 'phone' => '', 'address' => ''],
+            'errors'     => $errors,
+            'breadcrumb' => $breadcrumb,
+        ]);
+    }
+
+    private function submitted(): array
+    {
+        return [
+            'name'    => input('name'),
+            'phone'   => input('phone'),
+            'address' => input('address'),
+        ];
+    }
+
+    private function validate(array $data): array
+    {
+        $errors = [];
+        $name   = trim($data['name']);
+
+        if ($name === '' || mb_strlen($name) > 80) {
+            $errors['name'] = 'Le nom est obligatoire (80 caractères maximum).';
+        }
+
+        if (mb_strlen(trim($data['phone'])) > 30) {
+            $errors['phone'] = 'Le téléphone ne doit pas dépasser 30 caractères.';
+        }
+
+        if (mb_strlen(trim($data['address'])) > 255) {
+            $errors['address'] = "L'adresse ne doit pas dépasser 255 caractères.";
+        }
+
+        return $errors;
+    }
+
 }
