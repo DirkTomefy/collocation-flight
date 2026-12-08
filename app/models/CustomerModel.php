@@ -30,23 +30,20 @@ class CustomerModel
     }
     private static function where(string $keyword): array
     {
+        $clauses = ['estValide = 1'];
+
         $words = preg_split('/\s+/u', trim($keyword), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $words = array_slice($words, 0, self::MAX_WORDS);
- 
-        if ($words === []) {
-            return ['', []];
-        }
- 
-        $clauses = [];
-        $params  = [];
+
+        $params = [];
         foreach ($words as $word) {
             // '!' sert d'échappement : % et _ saisis par l'utilisateur sont traités comme du texte
             $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word) . '%';
- 
+
             $clauses[] = "(name LIKE ? ESCAPE '!' OR phone LIKE ? ESCAPE '!' OR address LIKE ? ESCAPE '!')";
             array_push($params, $like, $like, $like);
         }
- 
+
         return ['WHERE ' . implode(' AND ', $clauses), $params];
     }
         public static function findById(int $id): ?array
