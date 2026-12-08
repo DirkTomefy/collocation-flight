@@ -72,7 +72,15 @@ class CustomerModel
     }
 
    
-    
+public static function update(int $id, string $name, ?string $phone = null, ?string $address = null): void
+    {
+        Flight::db()->update(
+            'customers',
+            self::data($name, $phone, $address) + ['updated_at' => gmdate('Y-m-d H:i:s')],
+            'id = ?',
+            [$id]
+        );
+    }    
 
     private static function data(string $name, ?string $phone, ?string $address): array
     {
