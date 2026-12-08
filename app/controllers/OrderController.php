@@ -55,7 +55,8 @@ class OrderController
 
         view('orders/show', [
             'order'             => $order,
-            'statuses'          => OrderModel::STATUSES,
+            'statuses'          => array_diff(OrderModel::TRANSITIONS[$order['status']], ['cancelled']),
+            'can_cancel'        => AuthMiddleware::currentRole() !== 'user' && $this->isCancellable($order['status']),
             'can_change_status' => $this->canChangeStatus((int) $order['user_id']),
             'can_delete'        => AuthMiddleware::currentRole() !== 'user',
             'breadcrumb' => [
@@ -112,8 +113,37 @@ class OrderController
             Flight::halt(422, 'Statut inconnu.');
         }
 
-        OrderModel::updateStatus($orderId, $status);
+        if ($status === 'cancelled' || !OrderModel::updateStatus($orderId, OrderModel::findStatus($orderId), $status)) {
+            Flight::halt(422, 'Changement de statut non autorisé.');
+        }
+
         Flight::redirect('/orders/' . $orderId);
+    }
+
+    public function confirmCancel(string $id): void
+    {
+        $order = $this->cancellableOrder($id);
+
+        view('orders/cancel', [
+            'order'      => $order,
+            'breadcrumb' => [
+                ['label' => 'Accueil', 'url' => '/'],
+                ['label' => 'Commandes', 'url' => '/orders'],
+                ['label' => 'Commande n° ' . $order['id'], 'url' => '/orders/' . $order['id']],
+                ['label' => 'Annuler', 'url' => null],
+            ],
+        ]);
+    }
+
+    public function cancel(string $id): void
+    {
+        $order = $this->cancellableOrder($id);
+
+        if (!OrderModel::updateStatus((int) $order['id'], $order['status'], 'cancelled')) {
+            Flight::halt(422, 'Cette commande ne peut plus être annulée.');
+        }
+
+        Flight::redirect('/orders/' . $order['id']);
     }
 
     public function confirmDelete(string $id): void
@@ -148,6 +178,27 @@ class OrderController
 
         OrderModel::delete($orderId);
         Flight::redirect('/orders');
+    }
+
+    private function cancellableOrder(string $id): array
+    {
+        $orderId = OrderModel::id($id);
+        $order = $orderId === null ? null : OrderModel::findWithLines($orderId);
+
+        if ($order === null) {
+            Flight::halt(404, twig()->render('errors/404.twig'));
+        }
+
+        if (!$this->isCancellable($order['status'])) {
+            Flight::halt(422, 'Cette commande ne peut plus être annulée.');
+        }
+
+        return $order;
+    }
+
+    private function isCancellable(string $status): bool
+    {
+        return in_array('cancelled', OrderModel::TRANSITIONS[$status], true);
     }
 
     private function canChangeStatus(int $ownerId): bool

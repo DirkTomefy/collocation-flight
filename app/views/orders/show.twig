@@ -7,6 +7,9 @@
         <h1 class="app-title mb-0">Commande n° {{ order.id }}</h1>
         {% include 'partials/status.twig' with { status: order.status } only %}
         <a href="/orders" class="btn btn-outline-dark btn-sm ms-auto">Retour à la liste</a>
+        {% if can_cancel %}
+            <a href="/orders/{{ order.id }}/cancel" class="btn btn-outline-dark btn-sm">Annuler la commande</a>
+        {% endif %}
         {% if can_delete %}
             <a href="/orders/{{ order.id }}/delete" class="btn btn-outline-danger btn-sm">Supprimer</a>
         {% endif %}
@@ -21,14 +24,14 @@
         <dd>{{ order.created_at|date('d/m/Y') }}</dd>
     </dl>
 
-    {% if can_change_status %}
+    {% if can_change_status and statuses is not empty %}
         <form method="post" action="/orders/{{ order.id }}/status" class="app-filters">
             {{ csrf_field() }}
-            <label for="status">Statut
+            <label for="status">Nouveau statut
                 <select id="status" name="status" class="form-select form-select-sm">
-                    {% set labels = { en_cours: 'En cours', livree: 'Livrée', payee: 'Payée', annulee: 'Annulée' } %}
+                    {% set labels = { draft: 'Brouillon', validated: 'Validée', delivered: 'Livrée', cancelled: 'Annulée' } %}
                     {% for status in statuses %}
-                        <option value="{{ status }}"{% if order.status == status %} selected{% endif %}>{{ labels[status] }}</option>
+                        <option value="{{ status }}">{{ labels[status] }}</option>
                     {% endfor %}
                 </select>
             </label>

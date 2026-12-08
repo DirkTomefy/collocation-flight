@@ -40,7 +40,7 @@ CREATE TABLE orders (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
   user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  status      TEXT NOT NULL DEFAULT 'en_cours' CHECK (status IN ('en_cours','livree','payee','annulee')),
+  status      TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','validated','delivered','cancelled')),
   created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  TEXT NULL
 );
