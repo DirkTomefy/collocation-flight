@@ -1,0 +1,44 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Colocataires{% endblock %}
+
+{% block content %}
+    <h1 class="h3 mb-3">Colocataires <small class="text-muted">({{ total }})</small></h1>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>E-mail</th>
+                    <th>Rôle</th>
+                    <th>Inscrit le</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.role }}</td>
+                        <td>{{ user.created_at }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4">Aucun colocataire.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pages > 1 %}
+        <nav aria-label="Pagination">
+            <ul class="pagination">
+                {% for p in 1..pages %}
+                    <li class="page-item{{ p == page ? ' active' : '' }}">
+                        <a class="page-link" href="/users?page={{ p }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}
