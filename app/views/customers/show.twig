@@ -1,0 +1,24 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ customer.name }} - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="app-title mb-0">{{ customer.name }}</h1>
+        <a href="/customers" class="btn btn-outline-dark btn-sm ms-auto">Retour à la liste</a>
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">Téléphone</dt>
+        <dd class="col-sm-9">{{ customer.phone ?: '—' }}</dd>
+
+        <dt class="col-sm-3">Adresse</dt>
+        <dd class="col-sm-9">{{ customer.address ?: '—' }}</dd>
+
+        <dt class="col-sm-3">Ajouté le</dt>
+        <dd class="col-sm-9">{{ customer.created_at|date('d/m/Y') }}</dd>
+
+        <dt class="col-sm-3">Nombre de commandes</dt>
+        <dd class="col-sm-9"><strong>{{ customer.orders_count }}</strong></dd>
+    </dl>
+{% endblock %}

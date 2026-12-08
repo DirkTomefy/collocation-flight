@@ -56,3 +56,13 @@ CREATE TABLE order_lines (
 );
 CREATE INDEX idx_order_lines_order_id   ON order_lines(order_id);
 CREATE INDEX idx_order_lines_product_id ON order_lines(product_id);
+
+DROP VIEW IF EXISTS customer_order_counts;
+
+CREATE VIEW customer_order_counts AS
+SELECT c.id AS customer_id,
+       c.name AS customer_name,
+       COUNT(o.id) AS orders_count
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id, c.name;

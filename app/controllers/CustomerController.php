@@ -3,6 +3,7 @@
 namespace App\controllers;
 
 use App\models\CustomerModel;
+use Flight;
 
 class CustomerController
 {
@@ -35,7 +36,24 @@ class CustomerController
             ],
         ]);
     }
+    public function show(string $id): void
+    {
+        $customer = CustomerModel::findById((int) $id);
 
+        if ($customer === null) {
+            Flight::notFound();
+            return;
+        }
+
+        view('customers/show', [
+            'customer'   => $customer,
+            'breadcrumb' => [
+                ['label' => 'Accueil', 'url' => '/'],
+                ['label' => 'Clients', 'url' => '/customers'],
+                ['label' => $customer['name'], 'url' => null],
+            ],
+        ]);
+    }
     private function keyword(): string
     {
         return mb_substr(trim(query('q')), 0, self::MAX_KEYWORD);
