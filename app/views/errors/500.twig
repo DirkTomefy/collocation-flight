@@ -1,0 +1,12 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Erreur du serveur - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="app-error">
+        <p class="app-error-code" aria-hidden="true">500</p>
+        <h1>Erreur du serveur</h1>
+        <p class="app-error-text">Une erreur est survenue. Réessayez dans un instant.</p>
+        <a href="/" class="btn btn-dark">Retour à l'accueil</a>
+    </div>
+{% endblock %}

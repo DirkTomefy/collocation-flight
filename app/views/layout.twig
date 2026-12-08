@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CollocationFlight{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="data:,">
+</head>
+<body>
+    <header class="app-menu d-flex flex-wrap align-items-center">
+        <span class="app-brand">Dépenses colocs</span>
+        {% include 'partials/menu.twig' %}
+    </header>
+    {% if breadcrumb|default([]) %}
+        <nav class="app-breadcrumb" aria-label="Fil d'Ariane">
+            <ol class="breadcrumb">
+                {% for item in breadcrumb %}
+                    {% if item.url %}
+                        <li class="breadcrumb-item"><a href="{{ item.url }}">{{ item.label }}</a></li>
+                    {% else %}
+                        <li class="breadcrumb-item active" aria-current="page">{{ item.label }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ol>
+        </nav>
+    {% endif %}
+    <main class="app-content">
+    {% include 'partials/flash.twig' %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

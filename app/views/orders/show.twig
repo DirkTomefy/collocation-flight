@@ -1,0 +1,77 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Commande n° {{ order.id }} - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="app-title mb-0">Commande n° {{ order.id }}</h1>
+        {% include 'partials/status.twig' with { status: order.status } only %}
+        <a href="/orders" class="btn btn-outline-dark btn-sm ms-auto">Retour à la liste</a>
+        {% if can_edit %}
+            <a href="/orders/{{ order.id }}/edit" class="btn btn-dark btn-sm">Modifier</a>
+        {% endif %}
+        {% if can_cancel %}
+            <a href="/orders/{{ order.id }}/cancel" class="btn btn-outline-dark btn-sm">Annuler la commande</a>
+        {% endif %}
+        {% if can_delete %}
+            <a href="/orders/{{ order.id }}/delete" class="btn btn-outline-danger btn-sm">Supprimer</a>
+        {% endif %}
+    </div>
+
+    <dl class="app-details">
+        <dt>Colocataire</dt>
+        <dd>{{ order.customer_name }}</dd>
+        <dt>Saisie par</dt>
+        <dd>{{ order.user_name }}</dd>
+        <dt>Date</dt>
+        <dd>{{ order.created_at|date('d/m/Y') }}</dd>
+    </dl>
+
+    {% if can_change_status and statuses is not empty %}
+        <form method="post" action="/orders/{{ order.id }}/status" class="app-filters">
+            {{ csrf_field() }}
+            <label for="status">Nouveau statut
+                <select id="status" name="status" class="form-select form-select-sm">
+                    {% set labels = { draft: 'Brouillon', validated: 'Validée', delivered: 'Livrée', cancelled: 'Annulée' } %}
+                    {% for status in statuses %}
+                        <option value="{{ status }}">{{ labels[status] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="btn btn-dark btn-sm">Changer</button>
+        </form>
+    {% endif %}
+
+    {% if order.lines is empty %}
+        <p class="app-empty">Aucune ligne</p>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-bordered app-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Produit</th>
+                        <th scope="col" class="text-end">Quantité</th>
+                        <th scope="col" class="text-end">Prix unitaire</th>
+                        <th scope="col" class="text-end">Montant</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in order.lines %}
+                        <tr>
+                            <td>{{ line.product_name }}</td>
+                            <td class="text-end">{{ line.quantity }}</td>
+                            <td class="text-end text-nowrap">{{ line.unit_price|number_format(0, ',', ' ') }} Ar</td>
+                            <td class="text-end text-nowrap">{{ line.amount|number_format(0, ',', ' ') }} Ar</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="3" class="text-end">Total</th>
+                        <td class="text-end text-nowrap fw-semibold">{{ order.total|number_format(0, ',', ' ') }} Ar</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

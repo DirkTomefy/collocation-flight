@@ -1,0 +1,32 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Accueil - CollocationFlight{% endblock %}
+
+{% block content %}
+    {% if current_user %}
+        {% set manager = current_user.role in ['gestionnaire', 'admin'] %}
+        {% set cards = [
+            { url: '/customers', title: 'Colocataires', text: 'Voir, ajouter, modifier', show: true },
+            { url: '/products', title: 'Produits', text: 'Voir, chercher, filtrer', show: true },
+            { url: '/orders', title: 'Commandes', text: 'Saisir et suivre les achats', show: true },
+            { url: '/dashboard', title: 'Tableau de bord', text: 'Dépenses du mois', show: manager },
+            { url: '/users', title: 'Comptes', text: 'Gérer les rôles', show: current_user.role == 'admin' },
+        ] %}
+        <h1 class="app-title">Bonjour {{ current_user.name }}</h1>
+        <div class="app-shortcuts">
+            {% for card in cards|filter(card => card.show) %}
+                <a class="app-shortcut" href="{{ card.url }}">
+                    <strong>{{ card.title }}</strong>
+                    <span>{{ card.text }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <h1 class="app-title">Bienvenue</h1>
+        <p>Connectez-vous pour gérer la colocation.</p>
+        <p class="d-flex gap-2">
+            <a class="btn btn-dark btn-sm" href="/login">Se connecter</a>
+            <a class="btn btn-outline-dark btn-sm" href="/register">S'inscrire</a>
+        </p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Commandes - CollocationFlight{% endblock %}
+
+{% set labels = { draft: 'Brouillon', validated: 'Validée', delivered: 'Livrée', cancelled: 'Annulée' } %}
+
+{% block content %}
+    {% set active = filters|filter(value => value != '') %}
+    {% set params = active|merge({ sort: sort, direction: direction }) %}
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="app-title mb-0">Commandes</h1>
+        <a href="/orders/new" class="btn btn-dark btn-sm ms-auto">Nouvelle commande</a>
+    </div>
+
+    <form method="get" action="/orders" class="app-filters">
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="direction" value="{{ direction }}">
+        <label>Recherche
+            <input type="search" name="q" value="{{ filters.q }}" maxlength="100" placeholder="Colocataire ou n°"
+                   autocomplete="off" data-debounce="400" class="form-control form-control-sm">
+        </label>
+        <label>Statut
+            <select name="status" class="form-select form-select-sm">
+                <option value="">Tous</option>
+                {% for status in statuses %}
+                    <option value="{{ status }}"{% if filters.status == status %} selected{% endif %}>{{ labels[status] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Colocataire
+            <select name="customer_id" class="form-select form-select-sm">
+                <option value="">Tous</option>
+                {% for id, name in customers %}
+                    <option value="{{ id }}"{% if filters.customer_id == id %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Du
+            <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control form-control-sm">
+        </label>
+        <label>Au
+            <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control form-control-sm">
+        </label>
+        <button type="submit" class="btn btn-dark btn-sm">Filtrer</button>
+        <a href="/orders" class="btn btn-outline-dark btn-sm">Réinitialiser</a>
+    </form>
+
+    {% if orders is empty %}
+        <p class="app-empty">Aucune commande</p>
+    {% else %}
+        <p class="app-count">{{ total }} commande{{ total > 1 ? 's' }}</p>
+        <div class="table-responsive">
+            <table class="table table-bordered app-table">
+                <thead>
+                    <tr>
+                        <th scope="col">N°</th>
+                        {% for key, title in { date: 'Date', customer: 'Colocataire', total: 'Montant', status: 'Statut' } %}
+                            {% set current = sort == key %}
+                            {% set next = current and direction == 'asc' ? 'desc' : 'asc' %}
+                            <th scope="col"{% if current %} aria-sort="{{ direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
+                                <a href="/orders?{{ active|merge({ sort: key, direction: next })|url_encode }}">
+                                    {{ title }}{% if current %} <span aria-hidden="true">{{ direction == 'asc' ? '▲' : '▼' }}</span>{% endif %}
+                                </a>
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td><a href="/orders/{{ order.id }}" aria-label="Voir la commande n° {{ order.id }}">{{ order.id }}</a></td>
+                            <td>{{ order.created_at|date('d/m/Y') }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td class="text-nowrap">{{ order.total|number_format(0, ',', ' ') }} Ar</td>
+                            <td>{% include 'partials/status.twig' with { status: order.status } only %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.twig' with { path: '/orders', params: params, page: page, pages: pages } only %}
+    {% endif %}
+    <script src="/search.js"></script>
+{% endblock %}

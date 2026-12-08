@@ -1,0 +1,61 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Clients - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="app-title mb-0">Clients</h1>
+        <a href="/customers/new" class="btn btn-dark btn-sm ms-auto">Nouveau colocataire</a>
+    </div>
+
+    <form method="get" action="/customers" class="app-filters">
+        <label>Mots-clés
+            <input type="search" name="q" value="{{ keyword }}" class="form-control form-control-sm" placeholder="Nom, téléphone ou adresse">
+        </label>
+        <button type="submit" class="btn btn-dark btn-sm">Rechercher</button>
+        {% if keyword != '' %}
+            <a href="/customers" class="btn btn-outline-dark btn-sm">Réinitialiser</a>
+        {% endif %}
+    </form>
+
+    {% if customers is empty %}
+        <p class="app-empty">{{ keyword != '' ? 'Aucun client ne correspond à « ' ~ keyword ~ ' ».' : 'Aucun client' }}</p>
+    {% else %}
+        <p class="app-count">{{ total }} client{{ total > 1 ? 's' }}</p>
+        <div class="table-responsive">
+            <table class="table table-bordered app-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Id</th>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Téléphone</th>
+                        <th scope="col">Adresse</th>
+                        <th scope="col">Ajouté le</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers %}
+                        <tr>
+                            <td><a href="/customers/{{ customer.id }}">{{ customer.id }}</a></td>
+                            <td>{{ customer.name }}</td>
+                            <td>{{ customer.phone ?: '—' }}</td>
+                            <td>{{ customer.address ?: '—' }}</td>
+                            <td>{{ customer.created_at|date('d/m/Y') }}</td>
+                            <td class="text-nowrap text-end">
+                                <a href="/customers/{{ customer.id }}/edit" class="btn btn-outline-dark btn-sm">Modifier</a>
+                                <form method="post" action="/customers/{{ customer.id }}/delete" class="d-inline"
+                                    onsubmit="return confirm('Désactiver ce client ?');">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
+                                </form>
+                            </td>
+                            
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.twig' with { path: '/customers', params: params, page: page, pages: pages } only %}
+    {% endif %}
+{% endblock %}

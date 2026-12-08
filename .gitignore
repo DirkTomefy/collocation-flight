@@ -1,0 +1,6 @@
+/vendor/
+*.log
+.vscode/
+.idea/
+
+/storage/

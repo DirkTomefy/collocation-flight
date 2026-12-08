@@ -1,0 +1,12 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Accès refusé - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="app-error">
+        <p class="app-error-code" aria-hidden="true">403</p>
+        <h1>Accès refusé</h1>
+        <p class="app-error-text">{{ message|default('Session expirée ou jeton CSRF invalide. Rechargez la page et réessayez.') }}</p>
+        <a href="/" class="btn btn-dark">Retour à l'accueil</a>
+    </div>
+{% endblock %}

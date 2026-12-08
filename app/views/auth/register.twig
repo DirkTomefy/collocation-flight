@@ -1,0 +1,37 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Inscription - CollocationFlight{% endblock %}
+
+{% set fields = [
+    ['name', 'Nom', 'text', 'name', 'Camille Rakoto', old.name|default('')],
+    ['email', 'E-mail', 'email', 'email', 'camille@exemple.com', old.email|default('')],
+    ['password', 'Mot de passe', 'password', 'new-password', '8 caractères minimum', ''],
+    ['password_confirm', 'Confirmer le mot de passe', 'password', 'new-password', '', ''],
+] %}
+
+{% block content %}
+    <div class="card app-card mx-auto">
+        <div class="card-body">
+            <h1>Créer un compte</h1>
+            <form method="post" action="/register" novalidate>
+                {{ csrf_field() }}
+                {% for field in fields %}
+                    {% set key = field[0] %}
+                    {% set error = errors[key]|default(null) %}
+                    <div class="mb-field">
+                        <label for="{{ key }}" class="form-label">{{ field[1] }}</label>
+                        <input id="{{ key }}" name="{{ key }}" type="{{ field[2] }}" autocomplete="{{ field[3] }}"
+                               placeholder="{{ field[4] }}" value="{{ field[5] }}" required
+                               class="form-control{% if error %} is-invalid{% endif %}"
+                               {% if error %}aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %}>
+                        {% if error %}
+                            <div id="{{ key }}-error" class="invalid-feedback">{{ error }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-dark">Créer mon compte</button>
+            </form>
+            <p class="app-card-foot">Déjà inscrit ? <a href="/login">Se connecter</a></p>
+        </div>
+    </div>
+{% endblock %}

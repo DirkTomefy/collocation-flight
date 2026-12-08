@@ -1,0 +1,1 @@
+cette maquette a été actuellement créer en figma : `https://www.figma.com/design/kmbFcvEpJTN45XNhSuzgvE/Maquettes---Depenses-colocataires--v2-?node-id=0-1&p=f&t=ig4Mgk27UBCa5cup-0`
