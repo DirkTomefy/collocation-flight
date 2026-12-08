@@ -7,8 +7,18 @@
         <h1 class="app-title mb-0">Clients</h1>
     </div>
 
+    <form method="get" action="/customers" class="app-filters">
+        <label>Mots-clés
+            <input type="search" name="q" value="{{ keyword }}" class="form-control form-control-sm" placeholder="Nom, téléphone ou adresse">
+        </label>
+        <button type="submit" class="btn btn-dark btn-sm">Rechercher</button>
+        {% if keyword != '' %}
+            <a href="/customers" class="btn btn-outline-dark btn-sm">Réinitialiser</a>
+        {% endif %}
+    </form>
+
     {% if customers is empty %}
-        <p class="app-empty">Aucun client</p>
+        <p class="app-empty">{{ keyword != '' ? 'Aucun client ne correspond à « ' ~ keyword ~ ' ».' : 'Aucun client' }}</p>
     {% else %}
         <p class="app-count">{{ total }} client{{ total > 1 ? 's' }}</p>
         <div class="table-responsive">
