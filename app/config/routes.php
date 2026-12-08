@@ -4,6 +4,7 @@ use App\controllers\AuthController;
 use App\controllers\CustomerController;
 use App\controllers\HomeController;
 use App\controllers\OrderController;
+use App\controllers\PasswordController;
 use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
 use App\controllers\UserController;
@@ -15,6 +16,11 @@ Flight::route('GET /register',  [AuthController::class, 'showRegister']);
 Flight::route('POST /register', [AuthController::class, 'register']);
 Flight::route('GET /login', [AuthController::class, 'showLogin']);
 Flight::route('POST /login', [AuthController::class, 'login']);
+
+Flight::route('GET /forgot-password', [PasswordController::class, 'showForgot']);
+Flight::route('POST /forgot-password', [PasswordController::class, 'sendLink']);
+Flight::route('GET /reset-password', [PasswordController::class, 'showReset']);
+Flight::route('POST /reset-password', [PasswordController::class, 'reset']);
 
 Flight::route('GET /hello',  [AuthController::class, 'hello']);
 
