@@ -21,14 +21,14 @@
         <dd>{{ order.created_at|date('d/m/Y') }}</dd>
     </dl>
 
-    {% if can_change_status %}
+    {% if can_change_status and statuses is not empty %}
         <form method="post" action="/orders/{{ order.id }}/status" class="app-filters">
             {{ csrf_field() }}
-            <label for="status">Statut
+            <label for="status">Nouveau statut
                 <select id="status" name="status" class="form-select form-select-sm">
                     {% set labels = { draft: 'Brouillon', validated: 'Validée', delivered: 'Livrée', cancelled: 'Annulée' } %}
                     {% for status in statuses %}
-                        <option value="{{ status }}"{% if order.status == status %} selected{% endif %}>{{ labels[status] }}</option>
+                        <option value="{{ status }}">{{ labels[status] }}</option>
                     {% endfor %}
                 </select>
             </label>
