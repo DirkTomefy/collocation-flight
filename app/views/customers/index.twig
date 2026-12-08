@@ -31,15 +31,20 @@
                         <th scope="col">Téléphone</th>
                         <th scope="col">Adresse</th>
                         <th scope="col">Ajouté le</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for customer in customers %}
                         <tr>
+                            <td><a href="/customers/{{ customer.id }}">{{ customer.id }}</a></td>
                             <td>{{ customer.name }}</td>
                             <td>{{ customer.phone ?: '—' }}</td>
                             <td>{{ customer.address ?: '—' }}</td>
                             <td>{{ customer.created_at|date('d/m/Y') }}</td>
+                            <td class="text-nowrap text-end">
+                                <a href="/customers/{{ customer.id }}/edit" class="btn btn-outline-dark btn-sm">Modifier</a>
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
