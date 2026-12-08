@@ -386,6 +386,7 @@ class OrderController
     private function filters(): array
     {
         return [
+            'q'           => OrderModel::term(query('q')) ?? '',
             'status'      => OrderModel::status(query('status')) ?? '',
             'customer_id' => OrderModel::id(query('customer_id')) ?? '',
             'date_from'   => OrderModel::date(query('date_from')) ?? '',

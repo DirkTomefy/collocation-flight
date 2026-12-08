@@ -16,6 +16,10 @@
     <form method="get" action="/orders" class="app-filters">
         <input type="hidden" name="sort" value="{{ sort }}">
         <input type="hidden" name="direction" value="{{ direction }}">
+        <label>Recherche
+            <input type="search" name="q" value="{{ filters.q }}" maxlength="100" placeholder="Colocataire ou n°"
+                   autocomplete="off" data-debounce="400" class="form-control form-control-sm">
+        </label>
         <label>Statut
             <select name="status" class="form-select form-select-sm">
                 <option value="">Tous</option>
@@ -77,4 +81,5 @@
         </div>
         {% include 'partials/pagination.twig' with { path: '/orders', params: params, page: page, pages: pages } only %}
     {% endif %}
+    <script src="/search.js"></script>
 {% endblock %}
