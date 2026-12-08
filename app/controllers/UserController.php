@@ -25,6 +25,7 @@ class UserController
             'total'      => $result['total'],
             'page'       => $page,
             'pages'      => $pages,
+            'params'     => [],
             'breadcrumb' => [
                 ['label' => 'Accueil', 'url' => '/'],
                 ['label' => 'Utilisateurs', 'url' => null],
