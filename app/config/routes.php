@@ -1,4 +1,5 @@
 <?php
+
 use App\controllers\AuthController;
 use App\controllers\CustomerController;
 use App\controllers\HomeController;
@@ -7,6 +8,7 @@ use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
 use App\controllers\UserController;
 use App\models\CustomerModel;
+
 Flight::route('GET /',  [HomeController::class, 'index']);
 
 Flight::route('GET /register',  [AuthController::class, 'showRegister']);
@@ -32,11 +34,19 @@ Flight::group('', function () {
         Flight::route('POST /orders/@id:[0-9]+/cancel', [OrderController::class, 'cancel']);
         Flight::route('GET /orders/@id:[0-9]+/delete', [OrderController::class, 'confirmDelete']);
         Flight::route('POST /orders/@id:[0-9]+/delete', [OrderController::class, 'destroy']);
+        Flight::route('GET /customers/new', [CustomerController::class, 'create']);
+        Flight::route('POST /customers', [CustomerController::class, 'store']);
+        Flight::route('GET /customers/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
+        Flight::route('POST /customers/@id:[0-9]+', [CustomerController::class, 'update']);
     }, [new RoleMiddleware('gestionnaire')]);
 
     Flight::group('', function () {
         Flight::route('GET /users', [UserController::class, 'index']);
         Flight::route('GET /customers', [CustomerController::class, 'index']);
         Flight::route('GET /customers/@id:[0-9]+', [CustomerController::class, 'show']);
+        Flight::route('GET /customers/new', [CustomerController::class, 'create']);
+        Flight::route('POST /customers', [CustomerController::class, 'store']);
+        Flight::route('GET /customers/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
+        Flight::route('POST /customers/@id:[0-9]+', [CustomerController::class, 'update']);
     }, [new RoleMiddleware('admin')]);
 }, [new AuthMiddleware()]);
