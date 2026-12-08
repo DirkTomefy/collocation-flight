@@ -1,0 +1,38 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Colocataires - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="app-title mb-0">Colocataires</h1>
+    </div>
+
+    {% if users is empty %}
+        <p class="app-empty">Aucun colocataire</p>
+    {% else %}
+        <p class="app-count">{{ total }} colocataire{{ total > 1 ? 's' }}</p>
+        <div class="table-responsive">
+            <table class="table table-bordered app-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col">E-mail</th>
+                        <th scope="col">Rôle</th>
+                        <th scope="col">Inscrit le</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td>{{ user.name }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.role }}</td>
+                            <td>{{ user.created_at|date('d/m/Y') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.twig' with { path: '/users', params: params, page: page, pages: pages } only %}
+    {% endif %}
+{% endblock %}

@@ -4,7 +4,7 @@ use App\controllers\HomeController;
 use App\controllers\OrderController;
 use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
-
+use App\controllers\UserController;
 Flight::route('GET /',  [HomeController::class, 'index']);
 
 Flight::route('GET /register',  [AuthController::class, 'showRegister']);
@@ -23,10 +23,12 @@ Flight::group('', function () {
     Flight::route('GET /orders/@id:[0-9]+', [OrderController::class, 'show']);
 
     Flight::group('', function () {
+        Flight::route('GET /users', [UserController::class, 'index']);
         Flight::route('GET /orders/@id:[0-9]+/delete', [OrderController::class, 'confirmDelete']);
         Flight::route('POST /orders/@id:[0-9]+/delete', [OrderController::class, 'destroy']);
     }, [new RoleMiddleware('gestionnaire')]);
 
     Flight::group('', function () {
+        Flight::route('GET /users', [UserController::class, 'index']);
     }, [new RoleMiddleware('admin')]);
 }, [new AuthMiddleware()]);
