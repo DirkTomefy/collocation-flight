@@ -6,22 +6,46 @@ use Flight;
 
 class CustomerModel
 {
-  
-    public static function findAll(int $page = 1, int $perPage = 10): array
+         private const MAX_WORDS = 8;
+    public static function findAll(int $page = 1, int $perPage = 10, string $keyword = ''): array
     {
         $perPage = min(max(1, $perPage), 100);
         $offset  = (max(1, $page) - 1) * $perPage;
-
-        $total = (int) Flight::db()->fetchField('SELECT COUNT(*) FROM customers', []);
-
+ 
+        [$where, $params] = self::where($keyword);
+ 
+        $total = (int) Flight::db()->fetchField("SELECT COUNT(*) FROM customers $where", $params);
+ 
         $rows = Flight::db()->fetchAll(
-            'SELECT id, name, phone, address, created_at, updated_at
+            "SELECT id, name, phone, address, created_at, updated_at
              FROM customers
+             $where
              ORDER BY name COLLATE NOCASE, id
-             LIMIT CAST(? AS INTEGER) OFFSET CAST(? AS INTEGER)',
-            [$perPage, $offset]
+             LIMIT CAST(? AS INTEGER) OFFSET CAST(? AS INTEGER)",
+            [...$params, $perPage, $offset]
         );
-
+ 
         return ['rows' => $rows, 'total' => $total];
+    }
+    private static function where(string $keyword): array
+    {
+        $words = preg_split('/\s+/u', trim($keyword), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $words = array_slice($words, 0, self::MAX_WORDS);
+ 
+        if ($words === []) {
+            return ['', []];
+        }
+ 
+        $clauses = [];
+        $params  = [];
+        foreach ($words as $word) {
+            // '!' sert d'échappement : % et _ saisis par l'utilisateur sont traités comme du texte
+            $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word) . '%';
+ 
+            $clauses[] = "(name LIKE ? ESCAPE '!' OR phone LIKE ? ESCAPE '!' OR address LIKE ? ESCAPE '!')";
+            array_push($params, $like, $like, $like);
+        }
+ 
+        return ['WHERE ' . implode(' AND ', $clauses), $params];
     }
 }
