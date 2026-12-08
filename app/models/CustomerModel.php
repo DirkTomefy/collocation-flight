@@ -48,4 +48,17 @@ class CustomerModel
  
         return ['WHERE ' . implode(' AND ', $clauses), $params];
     }
+    public static function findById(int $id): ?array
+    {
+        $customer = Flight::db()->fetchRow(
+            'SELECT c.id, c.name, c.phone, c.address, c.created_at, c.updated_at,
+                    COALESCE(v.orders_count, 0) AS orders_count
+             FROM customers c
+             LEFT JOIN customer_order_counts v ON v.customer_id = c.id
+             WHERE c.id = ?',
+            [$id]
+        );
+
+        return $customer ?: null;
+    }
 }
