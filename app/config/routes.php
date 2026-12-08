@@ -27,6 +27,7 @@ Flight::group('', function () {
     Flight::group('', function () {
         Flight::route('GET /users', [UserController::class, 'index']);
         Flight::route('GET /customers', [CustomerController::class, 'index']);
+        Flight::route('GET /customers/@id:[0-9]+', [CustomerController::class, 'show']);
         Flight::route('GET /orders/@id:[0-9]+/delete', [OrderController::class, 'confirmDelete']);
         Flight::route('POST /orders/@id:[0-9]+/delete', [OrderController::class, 'destroy']);
     }, [new RoleMiddleware('gestionnaire')]);
@@ -34,6 +35,6 @@ Flight::group('', function () {
     Flight::group('', function () {
         Flight::route('GET /users', [UserController::class, 'index']);
         Flight::route('GET /customers', [CustomerController::class, 'index']);
-
+        Flight::route('GET /customers/@id:[0-9]+', [CustomerController::class, 'show']);
     }, [new RoleMiddleware('admin')]);
 }, [new AuthMiddleware()]);
