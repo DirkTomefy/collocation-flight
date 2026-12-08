@@ -3,6 +3,7 @@
 namespace App\models;
 
 use Flight;
+use flight\util\Collection;
 
 class CustomerModel
 {
@@ -48,9 +49,9 @@ class CustomerModel
  
         return ['WHERE ' . implode(' AND ', $clauses), $params];
     }
-    public static function findById(int $id): ?array
+        public static function findById(int $id): ?array
     {
-        $customer = Flight::db()->fetchRow(
+        $row = Flight::db()->fetchRow(
             'SELECT c.id, c.name, c.phone, c.address, c.created_at, c.updated_at,
                     COALESCE(v.orders_count, 0) AS orders_count
              FROM customers c
@@ -59,6 +60,10 @@ class CustomerModel
             [$id]
         );
 
-        return $customer ?: null;
+        if ($row === null || count($row) === 0) {
+            return null;
+        }
+
+        return $row instanceof Collection ? $row->getData() : (array) $row;
     }
 }
