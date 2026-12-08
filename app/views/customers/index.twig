@@ -5,6 +5,7 @@
 {% block content %}
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h1 class="app-title mb-0">Clients</h1>
+        <a href="/customers/new" class="btn btn-dark btn-sm ms-auto">Nouveau colocataire</a>
     </div>
 
     <form method="get" action="/customers" class="app-filters">
@@ -25,7 +26,7 @@
             <table class="table table-bordered app-table">
                 <thead>
                     <tr>
-                    <th scope="col">Id</th>
+                        <th scope="col">Id</th>
                         <th scope="col">Nom</th>
                         <th scope="col">Téléphone</th>
                         <th scope="col">Adresse</th>
@@ -35,8 +36,7 @@
                 <tbody>
                     {% for customer in customers %}
                         <tr>
-                            <td> <a href="/customers/{{  customer.id }}"> {{  customer.id }} </a></td>
-                            <td>{{  customer.name }}</td>
+                            <td>{{ customer.name }}</td>
                             <td>{{ customer.phone ?: '—' }}</td>
                             <td>{{ customer.address ?: '—' }}</td>
                             <td>{{ customer.created_at|date('d/m/Y') }}</td>
