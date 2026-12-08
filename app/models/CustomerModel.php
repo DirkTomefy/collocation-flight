@@ -66,4 +66,33 @@ class CustomerModel
 
         return $row instanceof Collection ? $row->getData() : (array) $row;
     }
+       public static function insert(string $name, ?string $phone = null, ?string $address = null): int
+    {
+        return (int) Flight::db()->insert('customers', self::data($name, $phone, $address));
+    }
+
+   
+    
+
+    private static function data(string $name, ?string $phone, ?string $address): array
+    {
+        $name = trim($name);
+
+        if ($name === '' || mb_strlen($name) > 80) {
+            throw new \InvalidArgumentException('Le nom est obligatoire (80 caractères maximum).');
+        }
+
+        return [
+            'name'    => $name,
+            'phone'   => self::nullable($phone),
+            'address' => self::nullable($address),
+        ];
+    }
+
+    private static function nullable(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        return $value === '' ? null : $value;
+    }
 }
