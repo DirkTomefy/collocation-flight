@@ -37,6 +37,20 @@ function csrf_field(): string
         . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
 }
 
+function flash(string $type, string $message): void
+{
+    $_SESSION['_flash'][] = [
+        'type'    => $type,
+        'message' => $message,
+    ];
+}
+function flash_messages(): array
+{
+    $messages = $_SESSION['_flash'] ?? [];
+    unset($_SESSION['_flash']);
+ 
+    return $messages;
+}
 /*
 !Remarque pour tsimbina voici comment on l'utilise :
 <form method="post" action="/expenses">

@@ -1,0 +1,6 @@
+{% for flash in flash_messages() %}
+    {% set bootstrap_type = flash.type == 'error' ? 'danger' : flash.type %}
+    <div class="alert alert-{{ bootstrap_type }}" role="alert">
+        {{ flash.message }}
+    </div>
+{% endfor %}

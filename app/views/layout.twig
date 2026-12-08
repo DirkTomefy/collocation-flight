@@ -28,6 +28,7 @@
         </nav>
     {% endif %}
     <main class="app-content">
+    {% include 'partials/flash.twig' %}
         {% block content %}{% endblock %}
     </main>
 </body>
