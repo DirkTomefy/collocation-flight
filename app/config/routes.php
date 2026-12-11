@@ -34,7 +34,7 @@ Flight::group('', function () {
     Flight::route('POST /orders/@id:[0-9]+', [OrderController::class, 'update']);
     Flight::route('POST /orders/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
     Flight::route('GET /orders/@id:[0-9]+', [OrderController::class, 'show']);
-    Flight::route('GET /products', [ProductController::class, 'index']);
+    
     Flight::group('', function () {
         Flight::route('GET /users', [UserController::class, 'index']);
         Flight::route('GET /customers', [CustomerController::class, 'index']);
@@ -48,6 +48,7 @@ Flight::group('', function () {
         Flight::route('GET /customers/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
         Flight::route('POST /customers/@id:[0-9]+/delete', [CustomerController::class, 'destroy']);
         Flight::route('POST /customers/@id:[0-9]+', [CustomerController::class, 'update']);
+        Flight::route('GET /products', [ProductController::class, 'index']);
     }, [new RoleMiddleware('gestionnaire')]);
 
     Flight::group('', function () {
@@ -59,5 +60,6 @@ Flight::group('', function () {
         Flight::route('GET /customers/@id:[0-9]+/edit', [CustomerController::class, 'edit']);
         Flight::route('POST /customers/@id:[0-9]+/delete', [CustomerController::class, 'destroy']);
         Flight::route('POST /customers/@id:[0-9]+', [CustomerController::class, 'update']);
+        Flight::route('GET /products', [ProductController::class, 'index']);
     }, [new RoleMiddleware('admin')]);
 }, [new AuthMiddleware()]);
