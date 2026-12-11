@@ -52,6 +52,22 @@ class TokenModel
         return $updated === 1 ? $userId : null;
     }
 
+    public static function recordRequest(string $email): void
+    {
+        Flight::db()->insert('reset_requests', [
+            'email'        => UserModel::normalizeEmail($email),
+            'requested_at' => self::now(),
+        ]);
+    }
+
+    public static function countRequests(string $email, int $period = self::LIFETIME): int
+    {
+        return (int) Flight::db()->fetchField(
+            'SELECT COUNT(*) FROM reset_requests WHERE email = ? AND requested_at > ?',
+            [UserModel::normalizeEmail($email), gmdate('Y-m-d H:i:s', time() - $period)]
+        );
+    }
+
     private static function hash(string $token): string
     {
         return hash('sha256', $token);

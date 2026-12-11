@@ -8,6 +8,7 @@ use Flight;
 
 class PasswordController
 {
+    private const MAX_REQUESTS = 3;
     private const INVALID_LINK = 'Ce lien est invalide ou expiré. Faites une nouvelle demande.';
 
     public function showForgot(): void
@@ -25,13 +26,23 @@ class PasswordController
             return;
         }
 
-        $user = UserModel::findByEmail($email);
-        if ($user !== null) {
-            $link = Flight::get('app.url') . '/reset-password?token=' . TokenModel::create((int) $user['id']);
-            send_mail($email, 'Nouveau mot de passe', "Lien valable 1 heure, une seule fois :\n$link");
+        if (TokenModel::countRequests($email) < self::MAX_REQUESTS) {
+            TokenModel::recordRequest($email);
+            $this->mailLink($email);
         }
 
         $this->renderForgot(['sent' => true]);
+    }
+
+    private function mailLink(string $email): void
+    {
+        $user = UserModel::findByEmail($email);
+        if ($user === null) {
+            return;
+        }
+
+        $link = Flight::get('app.url') . '/reset-password?token=' . TokenModel::create((int) $user['id']);
+        send_mail($email, 'Nouveau mot de passe', "Lien valable 1 heure, une seule fois :\n$link");
     }
 
     public function showReset(): void

@@ -51,4 +51,7 @@ erDiagram
              text expires_at
              text used_at
              text created_at }
+    reset_requests { int id PK
+                     text email "adresse demandée, connue ou non"
+                     text requested_at }
 ```

@@ -77,3 +77,10 @@ CREATE TABLE tokens (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX idx_tokens_user_id ON tokens(user_id);
+
+CREATE TABLE reset_requests (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  email        TEXT NOT NULL,
+  requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_reset_requests_email ON reset_requests(email, requested_at);
