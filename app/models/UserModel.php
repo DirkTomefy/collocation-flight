@@ -41,6 +41,13 @@ class UserModel
         ];
     }
 
+    public static function findEmailById(int $id): ?string
+    {
+        $email = Flight::db()->fetchField('SELECT email FROM users WHERE id = ?', [$id]);
+
+        return $email === false ? null : (string) $email;
+    }
+
     public static function findByEmail(string $email)
     {
         $user = Flight::db()->fetchRow(
