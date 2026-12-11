@@ -6,6 +6,7 @@
 erDiagram
     users ||--o{ orders : "saisit (RESTRICT)"
     users ||--o{ tokens : "possède (CASCADE)"
+    users |o--o{ audit_logs : "agit (SET NULL)"
     users |o--o{ stock_movements : "fait (SET NULL)"
     products ||--o{ stock_movements : "historique (RESTRICT)"
     customers ||--o{ orders : "passe (RESTRICT)"
@@ -64,6 +65,13 @@ erDiagram
                       int stock_after
                       text reason
                       text created_at }
+    audit_logs { int id PK
+                 int user_id FK
+                 text action
+                 text target_type
+                 int target_id
+                 text details "jamais de mot de passe ni de jeton"
+                 text created_at }
     reset_requests { int id PK
                      text email "adresse demandée, connue ou non"
                      text requested_at }
