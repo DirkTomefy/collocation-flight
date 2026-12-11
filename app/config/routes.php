@@ -5,6 +5,7 @@ use App\controllers\CustomerController;
 use App\controllers\HomeController;
 use App\controllers\OrderController;
 use App\controllers\PasswordController;
+use App\controllers\ProductController;
 use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
 use App\controllers\UserController;
@@ -33,7 +34,7 @@ Flight::group('', function () {
     Flight::route('POST /orders/@id:[0-9]+', [OrderController::class, 'update']);
     Flight::route('POST /orders/@id:[0-9]+/status', [OrderController::class, 'updateStatus']);
     Flight::route('GET /orders/@id:[0-9]+', [OrderController::class, 'show']);
-
+    Flight::route('GET /products', [ProductController::class, 'index']);
     Flight::group('', function () {
         Flight::route('GET /users', [UserController::class, 'index']);
         Flight::route('GET /customers', [CustomerController::class, 'index']);
