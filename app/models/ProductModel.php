@@ -147,4 +147,36 @@ class ProductModel
             throw $e;
         }
     }
+
+        public static function update(
+        int $id,
+        int $categoryId,
+        int $price,
+        int $stock,
+        ?int $userId = null,
+        string $reason = 'Modification manuelle'
+    ): bool {
+        self::validate(null, $categoryId, $price, $stock);
+
+        return Flight::db()->transaction(function ($db) use ($id, $categoryId, $price, $stock, $userId, $reason) {
+            $current = $db->fetchRow('SELECT stock FROM products WHERE id = ?', [$id]);
+
+            if ($current === null || count($current) === 0) {
+                return false;
+            }
+
+            $before = (int) $current['stock'];
+
+            $db->runQuery(
+                'UPDATE products SET category_id = ?, price = ?, stock = ? WHERE id = ?',
+                [$categoryId, $price, $stock, $id]
+            );
+
+            if ($stock !== $before) {
+                StockMovementModel::record($id, $stock - $before, $before, $stock, $userId, $reason);
+            }
+
+            return true;
+        });
+    }
 }
