@@ -78,6 +78,7 @@ Puis lancer, dans cet ordre, seulement les scripts jamais passés sur cette base
 | `migrate_deleted_at.sql` | `deleted_at`, à la place de `estValide` |
 | `migrate_stock.sql` | le stock des produits et son historique |
 | `migrate_email_verification.sql` | la vérification de l'adresse e-mail et le type des jetons |
+| `migrate_verification_requests.sql` | la limite des renvois de vérification |
 
 ```bash
 sqlite3 -bail storage/database.sqlite < sql/migrate/migrate_stock.sql
@@ -93,7 +94,7 @@ Ouvrir <http://localhost:8000/>.
 
 ## E-mails
 
-L'envoi est simulé : aucun e-mail ne part. Les messages, dont les liens, sont écrits dans `storage/mails.log`. À l'inscription, un lien de vérification de l'adresse (24 heures, une seule fois) y est ajouté. Le lien de mot de passe oublié est valable 1 heure, une seule fois, avec 3 demandes par adresse et par heure.
+L'envoi est simulé : aucun e-mail ne part. Les messages, dont les liens, sont écrits dans `storage/mails.log`. À l'inscription, un lien de vérification de l'adresse (24 heures, une seule fois) y est ajouté. Sur la page de connexion, il est possible de demander un nouveau lien : au maximum 3 demandes par adresse et par heure, uniquement si le compte existe et n'est pas encore vérifié. Le lien de mot de passe oublié est valable 1 heure, une seule fois, avec 3 demandes par adresse et par heure.
 
 L'adresse utilisée dans les liens est `app.url` dans `app/config/config.php`. La changer si le serveur tourne sur un autre port.
 
