@@ -51,10 +51,12 @@ Comptes de démonstration (mot de passe `coloc123`) :
 
 | E-mail | Rôle |
 |---|---|
-| `admin@coloc.mg` | admin : tout, dont les comptes et la corbeille |
-| `gestion@coloc.mg` | gestionnaire : colocataires, produits, commandes, tableau de bord |
+| `admin@coloc.mg` | admin : tout, dont la corbeille |
+| `gestion@coloc.mg` | gestionnaire : colocataires, produits, commandes, tableau de bord, liste des comptes |
 | `membre1@coloc.mg` | user : produits en lecture, ses commandes |
 | `membre2@coloc.mg` | user |
+
+Chaque compte connecté peut modifier son profil et son mot de passe (`/profile`).
 
 ### Mettre à jour une base existante
 

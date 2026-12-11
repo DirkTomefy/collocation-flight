@@ -6,6 +6,8 @@
 erDiagram
     users ||--o{ orders : "saisit (RESTRICT)"
     users ||--o{ tokens : "possède (CASCADE)"
+    users |o--o{ stock_movements : "fait (SET NULL)"
+    products ||--o{ stock_movements : "historique (RESTRICT)"
     customers ||--o{ orders : "passe (RESTRICT)"
     orders ||--|{ order_lines : "contient (CASCADE)"
     products ||--o{ order_lines : "concerne (RESTRICT)"
@@ -33,6 +35,7 @@ erDiagram
                text name UK
                int price "supérieur à 0"
                int available "0 ou 1"
+               int stock "0 ou plus"
                text created_at
                text deleted_at }
     orders { int id PK
@@ -53,6 +56,14 @@ erDiagram
              text expires_at
              text used_at
              text created_at }
+    stock_movements { int id PK
+                      int product_id FK
+                      int user_id FK
+                      int delta "différent de 0"
+                      int stock_before
+                      int stock_after
+                      text reason
+                      text created_at }
     reset_requests { int id PK
                      text email "adresse demandée, connue ou non"
                      text requested_at }
