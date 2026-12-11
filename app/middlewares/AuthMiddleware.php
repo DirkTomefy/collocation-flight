@@ -17,6 +17,11 @@ class AuthMiddleware
         if (!empty($_SESSION['user_id'])) {
             $role = UserModel::findRole((int) $_SESSION['user_id']);
             if ($role !== null) {
+                if (!UserModel::isVerified((int) $_SESSION['user_id'])) {
+                    Flight::redirect('/verification-required');
+                    exit;
+                }
+
                 return $role;
             }
             $_SESSION = [];

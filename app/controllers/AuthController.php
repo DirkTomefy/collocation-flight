@@ -10,8 +10,12 @@ class AuthController
 
     public function showRegister(): void
     {
-        if (!empty($_SESSION['user_id'])) {
-            Flight::redirect('/');
+        $user = empty($_SESSION['user_id'])
+            ? null
+            : UserModel::findSessionUser((int) $_SESSION['user_id']);
+
+        if ($user !== null) {
+            Flight::redirect($user['verified'] ? '/' : '/verification-required');
             return;
         }
 
@@ -50,8 +54,12 @@ class AuthController
 
     public function showLogin(): void
     {
-        if (!empty($_SESSION['user_id'])) {
-            Flight::redirect('/');
+        $user = empty($_SESSION['user_id'])
+            ? null
+            : UserModel::findSessionUser((int) $_SESSION['user_id']);
+
+        if ($user !== null) {
+            Flight::redirect($user['verified'] ? '/' : '/verification-required');
             return;
         }
 
@@ -84,7 +92,7 @@ class AuthController
         $_SESSION['last_activity'] = time();
         flash('success', 'Connexion réussie.');
  
-        Flight::redirect('/');
+        Flight::redirect(UserModel::isVerified((int) $user['id']) ? '/' : '/verification-required');
     }
 
     public function logout(): void
