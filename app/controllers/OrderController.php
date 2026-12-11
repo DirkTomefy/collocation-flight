@@ -114,7 +114,7 @@ class OrderController
     {
         $order = $this->editableOrder($id);
         $lines = $this->submittedLines();
-        $errors = $this->validate((int) $order['customer_id'], $lines);
+        $errors = $this->validate((int) $order['customer_id'], $lines, $order);
 
         if ($errors === []) {
             try {
@@ -279,14 +279,14 @@ class OrderController
 
     private function renderForm(string $customerId, array $lines, array $errors, ?array $order = null): void
     {
-        $products = OrderModel::productOptions();
+        $products = OrderModel::productOptions(array_column($order['lines'] ?? [], 'product_id'));
         foreach ($order['lines'] ?? [] as $line) {
             $products[$line['product_id']]['price'] = $line['unit_price'];
         }
 
         view('orders/form', [
             'order'        => $order,
-            'customers'    => OrderModel::customerOptions(),
+            'customers'    => OrderModel::customerOptions($order['customer_id'] ?? null),
             'products'     => $products,
             'customer_id'  => $customerId,
             'lines'        => array_pad($lines, 3, ['product_id' => '', 'quantity' => '']),
@@ -356,11 +356,11 @@ class OrderController
         return $clean;
     }
 
-    private function validate(?int $customerId, array $lines): array
+    private function validate(?int $customerId, array $lines, ?array $order = null): array
     {
         $errors = [];
 
-        if ($customerId === null || !isset(OrderModel::customerOptions()[$customerId])) {
+        if ($customerId === null || !isset(OrderModel::customerOptions($order['customer_id'] ?? null)[$customerId])) {
             $errors['customer_id'] = 'Choisissez un colocataire.';
         }
 
@@ -370,7 +370,7 @@ class OrderController
             $errors['lines'] = 'Une commande a au plus ' . self::MAX_LINES . ' lignes.';
         }
 
-        $products = OrderModel::productOptions();
+        $products = OrderModel::productOptions(array_column($order['lines'] ?? [], 'product_id'));
         foreach ($lines as $index => $line) {
             $lineErrors = $this->lineErrors($line, $products);
             if ($lineErrors !== []) {

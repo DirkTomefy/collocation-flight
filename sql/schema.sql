@@ -18,7 +18,7 @@ CREATE TABLE customers (
   address    TEXT NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NULL,
-  estValide  INTEGER NOT NULL DEFAULT 1 CHECK (estValide IN (0,1))
+  deleted_at TEXT NULL
 );
 CREATE INDEX idx_customers_name ON customers(name);
 
@@ -33,7 +33,8 @@ CREATE TABLE products (
   name        TEXT NOT NULL UNIQUE,
   price       INTEGER NOT NULL CHECK (price > 0),
   available   INTEGER NOT NULL DEFAULT 1 CHECK (available IN (0,1)),
-  created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted_at  TEXT NULL
 );
 CREATE INDEX idx_products_category_id ON products(category_id);
 
@@ -43,7 +44,8 @@ CREATE TABLE orders (
   user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   status      TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','validated','delivered','cancelled')),
   created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at  TEXT NULL
+  updated_at  TEXT NULL,
+  deleted_at  TEXT NULL
 );
 CREATE INDEX idx_orders_customer_id ON orders(customer_id);
 CREATE INDEX idx_orders_created_at  ON orders(created_at);
@@ -65,7 +67,7 @@ SELECT c.id AS customer_id,
        c.name AS customer_name,
        COUNT(o.id) AS orders_count
 FROM customers c
-LEFT JOIN orders o ON o.customer_id = c.id
+LEFT JOIN orders o ON o.customer_id = c.id AND o.deleted_at IS NULL
 GROUP BY c.id, c.name;
 
 CREATE TABLE tokens (

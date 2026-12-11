@@ -25,7 +25,7 @@ erDiagram
                 text address
                 text created_at
                 text updated_at
-                int estValide "1 actif, 0 désactivé" }
+                text deleted_at "rempli = supprimé" }
     categories { int id PK
                  text name UK }
     products { int id PK
@@ -33,13 +33,15 @@ erDiagram
                text name UK
                int price "supérieur à 0"
                int available "0 ou 1"
-               text created_at }
+               text created_at
+               text deleted_at }
     orders { int id PK
              int customer_id FK
              int user_id FK
              text status "draft, validated, delivered, cancelled"
              text created_at
-             text updated_at }
+             text updated_at
+             text deleted_at }
     order_lines { int id PK
                   int order_id FK
                   int product_id FK

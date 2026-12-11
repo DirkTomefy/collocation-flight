@@ -30,7 +30,7 @@ class CustomerModel
     }
     private static function where(string $keyword): array
     {
-        $clauses = ['estValide = 1'];
+        $clauses = ['deleted_at IS NULL'];
 
         $words = preg_split('/\s+/u', trim($keyword), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $words = array_slice($words, 0, self::MAX_WORDS);
@@ -53,7 +53,7 @@ class CustomerModel
                     COALESCE(v.orders_count, 0) AS orders_count
              FROM customers c
              LEFT JOIN customer_order_counts v ON v.customer_id = c.id
-             WHERE c.id = ? AND estValide=1',
+             WHERE c.id = ? AND c.deleted_at IS NULL',
             [$id]
         );
 
@@ -74,7 +74,7 @@ public static function update(int $id, string $name, ?string $phone = null, ?str
         Flight::db()->update(
             'customers',
             self::data($name, $phone, $address) + ['updated_at' => gmdate('Y-m-d H:i:s')],
-            'id = ?',
+            'id = ? AND deleted_at IS NULL',
             [$id]
         );
     }    
@@ -103,7 +103,7 @@ public static function update(int $id, string $name, ?string $phone = null, ?str
     public static function delete(int $id): bool
     {
         $statement = Flight::db()->runQuery(
-            'UPDATE customers SET estValide = 0 WHERE id = ?',
+            'UPDATE customers SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
             [$id]
         );
 
