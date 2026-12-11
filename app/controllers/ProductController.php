@@ -117,6 +117,18 @@ class ProductController
         $this->renderForm($product, $data, $errors);
     }
 
+     public function edit(string $id): void
+    {
+        $product = ProductModel::findById((int) $id);
+
+        if ($product === null) {
+            Flight::notFound();
+            return;
+        }
+
+        $this->renderForm($product, $product, []);
+    }
+
     private function renderForm(?array $product, array $values, array $errors): void
     {
         $breadcrumb = [
