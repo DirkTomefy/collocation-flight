@@ -40,7 +40,9 @@ Flight::group('', function () {
     Flight::route('GET /products/@id:[0-9]+', [ProductController::class, 'show']);
     Flight::route('GET /profile', [ProfileController::class, 'show']);
     Flight::route('POST /profile', [ProfileController::class, 'update']);
-
+    Flight::route('GET /profile/edit', [ProfileController::class, 'edit']);
+    Flight::route('GET /profile/password', [ProfileController::class, 'editPassword']);
+    Flight::route('POST /profile/password', [ProfileController::class, 'updatePassword']);
     Flight::group('', function () {
         Flight::route('GET /dashboard', [DashboardController::class, 'index']);
         Flight::route('GET /users', [UserController::class, 'index']);
