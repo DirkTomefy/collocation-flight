@@ -82,4 +82,9 @@ class ProductModel
 
         return $id === false ? null : $id;
     }
+        /** Catégories pour le filtre : id => nom */
+    public static function categoryOptions(): array
+    {
+        return Flight::db()->fetchPairs('SELECT id, name FROM categories ORDER BY name COLLATE NOCASE');
+    }
 }

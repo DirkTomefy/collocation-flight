@@ -43,7 +43,7 @@ class ProductController
             'pages'      => $pages,
             'keyword'    => $keyword,
             'categoryId' => $categoryId > 0 ? $categoryId : '',
-            
+            'categories' => ProductModel::categoryOptions(),
             'sort'       => $sort,
             'direction'  => $direction,
             'params'     => $params,
