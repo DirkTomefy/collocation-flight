@@ -16,18 +16,61 @@
         <a href="/dashboard" class="btn btn-outline-dark btn-sm">30 derniers jours</a>
     </form>
 
-    <dl class="row g-3">
-        <div class="col-md-4">
-            <dt>Commandes du jour ({{ today|date('d/m/Y') }})</dt>
-            <dd class="fs-4">{{ orders }}</dd>
+    <div class="app-stats">
+        <div class="app-stat">
+            <span class="app-stat-label">Commandes du jour ({{ today|date('d/m/Y') }})</span>
+            <span class="app-stat-value">{{ orders }}</span>
+            <a href="/orders?date_from={{ today }}&amp;date_to={{ today }}">Voir la liste</a>
         </div>
-        <div class="col-md-4">
-            <dt>Chiffre d'affaires de la période</dt>
-            <dd class="fs-4">{{ revenue|number_format(0, ',', ' ') }} Ar</dd>
+        <div class="app-stat">
+            <span class="app-stat-label">Chiffre d'affaires de la période</span>
+            <span class="app-stat-value">{{ revenue|number_format(0, ',', ' ') }} Ar</span>
+            <span class="app-stat-note">Commandes validées et livrées</span>
         </div>
-        <div class="col-md-4">
-            <dt>Commandes en attente sur la période</dt>
-            <dd class="fs-4">{{ pending }}</dd>
+        <div class="app-stat">
+            <span class="app-stat-label">Commandes en attente sur la période</span>
+            <span class="app-stat-value">{{ pending }}</span>
+            <span class="app-stat-note">Brouillons et validées</span>
         </div>
-    </dl>
+    </div>
+
+    <h2 class="app-subtitle">Chiffre d'affaires par jour</h2>
+    {% if revenue == 0 %}
+        <p class="app-empty">Aucune vente sur cette période. Choisissez d'autres dates ci-dessus.</p>
+    {% else %}
+        <figure class="app-chart" aria-label="Chiffre d'affaires par jour, en ariary">
+            <div class="app-chart-scale" aria-hidden="true">
+                <span>{{ scale|number_format(0, ',', ' ') }} Ar</span>
+                <span>{{ (scale / 2)|number_format(0, ',', ' ') }} Ar</span>
+                <span>0</span>
+            </div>
+            <div class="app-chart-plot{% if daily|length > 62 %} app-chart-dense{% endif %}">
+                {% for day, amount in daily %}
+                    {% set text = day|date('d/m/Y') ~ ' : ' ~ amount|number_format(0, ',', ' ') ~ ' Ar' %}
+                    <div class="app-chart-day" data-amount="{{ amount }}">
+                        {% if amount > 0 %}<div class="app-chart-bar" style="height: {{ amount * 100 / scale }}%"></div>{% endif %}
+                        <span class="app-chart-tip{% if loop.index0 < loop.length / 4 %} app-tip-left{% elseif loop.index0 > loop.length * 3 / 4 %} app-tip-right{% endif %}">{{ text }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="app-chart-dates" aria-hidden="true">
+                <span>{{ from|date('d/m') }}</span>
+                <span>{{ to|date('d/m') }}</span>
+            </div>
+        </figure>
+
+        <details class="mb-3">
+            <summary>Voir les montants en tableau</summary>
+            <table class="table table-bordered app-table mt-2 w-auto">
+                <thead><tr><th scope="col">Jour</th><th scope="col">Montant</th></tr></thead>
+                <tbody>
+                    {% for day, amount in daily %}
+                        {% if amount > 0 %}
+                            <tr><td>{{ day|date('d/m/Y') }}</td><td class="text-end">{{ amount|number_format(0, ',', ' ') }} Ar</td></tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </details>
+    {% endif %}
 {% endblock %}
