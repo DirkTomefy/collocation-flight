@@ -3,8 +3,13 @@
 {% block title %}Produits - CollocationFlight{% endblock %}
 
 {% block content %}
+    {% set can_manage = current_user and current_user.role in ['gestionnaire', 'admin'] %}
+
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h1 class="app-title mb-0">Produits</h1>
+        {% if can_manage %}
+            <a href="/products/new" class="btn btn-dark btn-sm ms-auto">Nouveau produit</a>
+        {% endif %}
     </div>
 
     <form method="get" action="/products" class="app-filters">
@@ -41,9 +46,11 @@
                                     {{ title }}{% if current %} <span aria-hidden="true">{{ direction == 'asc' ? '▲' : '▼' }}</span>{% endif %}
                                 </a>
                             </th>
-
                         {% endfor %}
                         <th scope="col">Disponibilité</th>
+                        {% if can_manage %}
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        {% endif %}
                     </tr>
                 </thead>
                 <tbody>
@@ -59,6 +66,11 @@
                                     <span class="badge text-bg-secondary">Indisponible</span>
                                 {% endif %}
                             </td>
+                            {% if can_manage %}
+                                <td class="text-nowrap text-end">
+                                    <a href="/products/{{ product.id }}/edit" class="btn btn-outline-dark btn-sm">Modifier</a>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% endfor %}
                 </tbody>
