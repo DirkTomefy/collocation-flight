@@ -8,15 +8,16 @@ class TokenModel
 {
     private const LIFETIME = 3600;
 
-    public static function create(int $userId, int $lifetime = self::LIFETIME): string
+    public static function create(int $userId, int $lifetime = self::LIFETIME, string $type = 'reset'): string
     {
         $token = bin2hex(random_bytes(32));
 
-        Flight::db()->transaction(function ($db) use ($userId, $token, $lifetime) {
-            $db->delete('tokens', 'user_id = ?', [$userId]);
+        Flight::db()->transaction(function ($db) use ($userId, $token, $lifetime, $type) {
+            $db->delete('tokens', 'user_id = ? AND type = ?', [$userId, $type]);
             $db->insert('tokens', [
                 'user_id'    => $userId,
                 'token_hash' => self::hash($token),
+                'type'       => $type,
                 'expires_at' => gmdate('Y-m-d H:i:s', time() + $lifetime),
             ]);
         });
@@ -24,19 +25,20 @@ class TokenModel
         return $token;
     }
 
-    public static function findValid(string $token): ?int
+    public static function findValid(string $token, string $type = 'reset'): ?int
     {
         $row = Flight::db()->fetchRow(
-            'SELECT user_id FROM tokens WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
-            [self::hash($token), self::now()]
+            'SELECT user_id FROM tokens
+             WHERE token_hash = ? AND type = ? AND used_at IS NULL AND expires_at > ?',
+            [self::hash($token), $type, self::now()]
         );
 
         return $row === null ? null : (int) $row['user_id'];
     }
 
-    public static function consume(string $token): ?int
+    public static function consume(string $token, string $type = 'reset'): ?int
     {
-        $userId = self::findValid($token);
+        $userId = self::findValid($token, $type);
 
         if ($userId === null) {
             return null;

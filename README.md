@@ -77,6 +77,7 @@ Puis lancer, dans cet ordre, seulement les scripts jamais passés sur cette base
 | `migrate_reset_requests.sql` | la limite des demandes de mot de passe |
 | `migrate_deleted_at.sql` | `deleted_at`, à la place de `estValide` |
 | `migrate_stock.sql` | le stock des produits et son historique |
+| `migrate_email_verification.sql` | la vérification de l'adresse e-mail et le type des jetons |
 
 ```bash
 sqlite3 -bail storage/database.sqlite < sql/migrate/migrate_stock.sql

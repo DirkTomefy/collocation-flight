@@ -13,11 +13,11 @@ BEGIN TRANSACTION;
 -- membre1@coloc.mg   coloc123       user
 -- membre2@coloc.mg   coloc123       user
 -- Hachages générés avec password_hash($mdp, PASSWORD_BCRYPT, ['cost' => 12]) : un sel différent par compte
-INSERT INTO users (id, name, email, password_hash, role) VALUES
-  (1, 'Admin',       'admin@coloc.mg',   '$2y$12$Ae6qxfGJ0uzT1gqL7nVO/uNGRH59m2X5GeUF9WZeQoxQC/JfxnHqi', 'admin'),
-  (2, 'Gestionnaire', 'gestion@coloc.mg', '$2y$12$mp6XWTQz13B6DAelMLBO6OfrdggJ7hekfGCSoSdM5VjUpZJu.Typ.', 'gestionnaire'),
-  (3, 'Membre 1',    'membre1@coloc.mg', '$2y$12$/YH/egjMOSsKlSjVjpEVXONWPIi2ngxn/qZHYlfpI13uxXCjA/x42', 'user'),
-  (4, 'Membre 2',    'membre2@coloc.mg', '$2y$12$.8nhpmr7xyrs1290sc2OiOBIt9g5.XYkyjHVkwubw15VnUNNYI/bu', 'user');
+INSERT INTO users (id, name, email, password_hash, role, email_verified_at) VALUES
+  (1, 'Admin',       'admin@coloc.mg',   '$2y$12$Ae6qxfGJ0uzT1gqL7nVO/uNGRH59m2X5GeUF9WZeQoxQC/JfxnHqi', 'admin', CURRENT_TIMESTAMP),
+  (2, 'Gestionnaire', 'gestion@coloc.mg', '$2y$12$mp6XWTQz13B6DAelMLBO6OfrdggJ7hekfGCSoSdM5VjUpZJu.Typ.', 'gestionnaire', CURRENT_TIMESTAMP),
+  (3, 'Membre 1',    'membre1@coloc.mg', '$2y$12$/YH/egjMOSsKlSjVjpEVXONWPIi2ngxn/qZHYlfpI13uxXCjA/x42', 'user', CURRENT_TIMESTAMP),
+  (4, 'Membre 2',    'membre2@coloc.mg', '$2y$12$.8nhpmr7xyrs1290sc2OiOBIt9g5.XYkyjHVkwubw15VnUNNYI/bu', 'user', CURRENT_TIMESTAMP);
 
 -- Clients
 INSERT INTO customers (id, name, phone, address) VALUES

@@ -8,6 +8,8 @@ CREATE TABLE users (
   role            TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','gestionnaire','admin')),
   failed_attempts INTEGER NOT NULL DEFAULT 0,
   locked_until    TEXT NULL,
+  email_verified_at TEXT NULL,
+  pending_email   TEXT NULL COLLATE NOCASE,
   created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -74,6 +76,7 @@ CREATE TABLE tokens (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE,
+  type       TEXT NOT NULL DEFAULT 'reset' CHECK (type IN ('reset','verify','change')),
   expires_at TEXT NOT NULL,
   used_at    TEXT NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
