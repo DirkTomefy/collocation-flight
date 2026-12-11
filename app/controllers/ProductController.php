@@ -3,7 +3,8 @@
 namespace App\controllers;
 
 use App\models\ProductModel;
-
+use Flight;
+use InvalidArgumentException;
 class ProductController
 {
     private const PER_PAGE    = 10;
@@ -52,5 +53,164 @@ class ProductController
                 ['label' => 'Produits', 'url' => null],
             ],
         ]);
+    }
+    public function create(): void
+    {
+        $this->renderForm(null, [], []);
+    }
+     public function store(): void
+    {
+        $data   = $this->submitted();
+        $errors = $this->validate($data, true);
+
+        if ($errors === []) {
+            try {
+                ProductModel::insert(
+                    trim($data['name']),
+                    (int) $data['category_id'],
+                    (int) $data['price'],
+                    (int) $data['stock'],
+                    $this->userId()
+                );
+
+                flash('success', 'Produit enregistré.');
+                Flight::redirect('/products');
+                return;
+            } catch (InvalidArgumentException $e) {
+                $errors = $this->modelErrors($e);
+            }
+        }
+
+        Flight::response()->status(422);
+        $this->renderForm(null, $data, $errors);
+    }
+
+      public function update(string $id): void
+    {
+        $productId = (int) $id;
+        $product   = ProductModel::findById($productId);
+
+        if ($product === null) {
+            Flight::notFound();
+            return;
+        }
+
+        $data   = $this->submitted();
+        $errors = $this->validate($data, false);
+
+        if ($errors === []) {
+            try {
+                ProductModel::update(
+                    $productId,
+                    (int) $data['category_id'],
+                    (int) $data['price'],
+                    (int) $data['stock'],
+                    $this->userId(),
+                    $data['reason'] !== '' ? $data['reason'] : 'Modification manuelle'
+                );
+
+                flash('success', 'Produit modifié.');
+                Flight::redirect('/products');
+                return;
+            } catch (InvalidArgumentException $e) {
+                $errors = $this->modelErrors($e);
+            }
+        }
+
+        Flight::response()->status(422);
+        $this->renderForm($product, $data, $errors);
+    }
+
+     public function edit(string $id): void
+    {
+        $product = ProductModel::findById((int) $id);
+
+        if ($product === null) {
+            Flight::notFound();
+            return;
+        }
+
+        $this->renderForm($product, $product, []);
+    }
+
+    private function renderForm(?array $product, array $values, array $errors): void
+    {
+        $breadcrumb = [
+            ['label' => 'Accueil', 'url' => '/'],
+            ['label' => 'Produits', 'url' => '/products'],
+        ];
+
+        if ($product === null) {
+            $breadcrumb[] = ['label' => 'Nouveau produit', 'url' => null];
+        } else {
+            $breadcrumb[] = ['label' => $product['name'], 'url' => null];
+            $breadcrumb[] = ['label' => 'Modifier', 'url' => null];
+        }
+
+        view('products/form', [
+            'product'    => $product,
+            'values'     => $values + ['name' => '', 'category_id' => '', 'price' => '', 'stock' => '', 'reason' => ''],
+            'errors'     => $errors,
+            'categories' => ProductModel::categoryOptions(),
+            'breadcrumb' => $breadcrumb,
+        ]);
+    }
+
+    private function submitted(): array
+    {
+        return [
+            'name'        => input('name'),
+            'category_id' => input('category_id'),
+            'price'       => input('price'),
+            'stock'       => input('stock'),
+            'reason'      => trim(input('reason')),
+        ];
+    }
+
+    private function validate(array $data, bool $isNew): array
+    {
+        $errors = [];
+
+        // Le nom n'est saisi qu'à la création : ProductModel::update() ne le modifie pas
+        if ($isNew) {
+            $name = trim($data['name']);
+
+            if ($name === '' || mb_strlen($name) > 100) {
+                $errors['name'] = 'Le nom est obligatoire (100 caractères maximum).';
+            }
+        }
+
+        $categoryId = filter_var($data['category_id'], FILTER_VALIDATE_INT);
+        if ($categoryId === false || !array_key_exists($categoryId, ProductModel::categoryOptions())) {
+            $errors['category_id'] = 'Choisissez une catégorie.';
+        }
+
+        if (filter_var($data['price'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+            $errors['price'] = 'Le prix doit être un nombre entier supérieur à 0.';
+        }
+
+        if (filter_var($data['stock'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]) === false) {
+            $errors['stock'] = 'Le stock doit être un nombre entier positif ou nul.';
+        }
+
+        if (mb_strlen($data['reason']) > 100) {
+            $errors['reason'] = 'Le motif ne doit pas dépasser 100 caractères.';
+        }
+
+        return $errors;
+    }
+
+    private function modelErrors(InvalidArgumentException $e): array
+    {
+        $message = $e->getMessage();
+
+        return $message === 'Ce nom de produit existe déjà.'
+            ? ['name' => $message]
+            : ['form' => $message];
+    }
+
+    private function userId(): ?int
+    {
+        return isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
     }
 }

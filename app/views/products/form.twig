@@ -1,0 +1,61 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ product is null ? 'Nouveau produit' : 'Modifier ' ~ product.name }} - CollocationFlight{% endblock %}
+
+{% block content %}
+    {% set action = product is null ? '/products' : '/products/' ~ product.id %}
+    <h1 class="app-title mb-3">{{ product is null ? 'Nouveau produit' : 'Modifier le produit' }}</h1>
+
+    {% if errors.form is defined %}
+        <div class="alert alert-danger" role="alert">{{ errors.form }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ action }}" class="app-form" novalidate>
+        {{ csrf_field() }}
+
+        <div class="mb-3">
+            <label class="form-label" for="name">Nom</label>
+            <input id="name" type="text" name="name" value="{{ values.name }}" maxlength="100"
+                   class="form-control{{ errors.name is defined ? ' is-invalid' }}"
+                   {% if product is not null %}readonly{% endif %}>
+            {% if errors.name is defined %}<div class="invalid-feedback">{{ errors.name }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="category_id">Catégorie</label>
+            <select id="category_id" name="category_id" class="form-select{{ errors.category_id is defined ? ' is-invalid' }}">
+                <option value="">Choisir…</option>
+                {% for id, label in categories %}
+                    <option value="{{ id }}"{% if values.category_id == id %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            {% if errors.category_id is defined %}<div class="invalid-feedback">{{ errors.category_id }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="price">Prix (Ar)</label>
+            <input id="price" type="number" name="price" value="{{ values.price }}" min="1" step="1"
+                   class="form-control{{ errors.price is defined ? ' is-invalid' }}">
+            {% if errors.price is defined %}<div class="invalid-feedback">{{ errors.price }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="stock">Stock</label>
+            <input id="stock" type="number" name="stock" value="{{ values.stock }}" min="0" step="1"
+                   class="form-control{{ errors.stock is defined ? ' is-invalid' }}">
+            {% if errors.stock is defined %}<div class="invalid-feedback">{{ errors.stock }}</div>{% endif %}
+        </div>
+
+        {% if product is not null %}
+            <div class="mb-3">
+                <label class="form-label" for="reason">Motif de la modification de stock (facultatif)</label>
+                <input id="reason" type="text" name="reason" value="{{ values.reason }}" maxlength="100"
+                       class="form-control{{ errors.reason is defined ? ' is-invalid' }}">
+                {% if errors.reason is defined %}<div class="invalid-feedback">{{ errors.reason }}</div>{% endif %}
+            </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-dark">Enregistrer</button>
+        <a href="/products" class="btn btn-outline-dark">Annuler</a>
+    </form>
+{% endblock %}

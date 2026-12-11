@@ -3,6 +3,8 @@
 namespace App\models;
 
 use Flight;
+use InvalidArgumentException;
+use PDOException;
 
 class ProductModel
 {
@@ -86,5 +88,111 @@ class ProductModel
     public static function categoryOptions(): array
     {
         return Flight::db()->fetchPairs('SELECT id, name FROM categories ORDER BY name COLLATE NOCASE');
+    }
+    public static function categories(): array
+    {
+        return Flight::db()->fetchAll(
+            'SELECT c.id, c.name, COUNT(p.id) AS products_count
+             FROM categories c
+             LEFT JOIN products p ON p.category_id = c.id
+             GROUP BY c.id, c.name
+             ORDER BY c.name COLLATE NOCASE'
+        );
+    }
+
+    private static function validate(?string $name, int $categoryId, int $price, int $stock): void
+    {
+        if ($name !== null) {
+            $length = mb_strlen(trim($name));
+            if ($length === 0 || $length > 100) {
+                throw new InvalidArgumentException('Le nom est obligatoire (100 caractères maximum).');
+            }
+        }
+
+        if ($price <= 0) {
+            throw new InvalidArgumentException('Le prix doit être supérieur à 0.');
+        }
+
+        if ($stock < 0) {
+            throw new InvalidArgumentException('Le stock ne peut pas être négatif.');
+        }
+
+        if ((int) Flight::db()->fetchField('SELECT COUNT(*) FROM categories WHERE id = ?', [$categoryId]) === 0) {
+            throw new InvalidArgumentException('Catégorie inconnue.');
+        }
+    }
+    public static function insert(string $name, int $categoryId, int $price, int $stock, ?int $userId = null): int
+    {
+        self::validate($name, $categoryId, $price, $stock);
+
+        try {
+            return Flight::db()->transaction(function ($db) use ($name, $categoryId, $price, $stock, $userId) {
+                $id = (int) $db->insert('products', [
+                    'name'        => trim($name),
+                    'category_id' => $categoryId,
+                    'price'       => $price,
+                    'stock'       => $stock,
+                ]);
+
+                if ($stock > 0) {
+                    StockMovementModel::record($id, $stock, 0, $stock, $userId, 'Stock initial');
+                }
+
+                return $id;
+            });
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new InvalidArgumentException('Ce nom de produit existe déjà.');
+            }
+            throw $e;
+        }
+    }
+
+        public static function update(
+        int $id,
+        int $categoryId,
+        int $price,
+        int $stock,
+        ?int $userId = null,
+        string $reason = 'Modification manuelle'
+    ): bool {
+        self::validate(null, $categoryId, $price, $stock);
+
+        return Flight::db()->transaction(function ($db) use ($id, $categoryId, $price, $stock, $userId, $reason) {
+            $current = $db->fetchRow('SELECT stock FROM products WHERE id = ?', [$id]);
+
+            if ($current === null || count($current) === 0) {
+                return false;
+            }
+
+            $before = (int) $current['stock'];
+
+            $db->runQuery(
+                'UPDATE products SET category_id = ?, price = ?, stock = ? WHERE id = ?',
+                [$categoryId, $price, $stock, $id]
+            );
+
+            if ($stock !== $before) {
+                StockMovementModel::record($id, $stock - $before, $before, $stock, $userId, $reason);
+            }
+
+            return true;
+        });
+    }
+       public static function findById(int $id): ?array
+    {
+        $row = Flight::db()->fetchRow(
+            'SELECT p.id, p.name, p.category_id, p.price, p.stock, p.available, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE p.id = ?',
+            [$id]
+        );
+
+        if ($row === null || count($row) === 0) {
+            return null;
+        }
+
+        return $row instanceof \flight\util\Collection ? $row->getData() : (array) $row;
     }
 }
