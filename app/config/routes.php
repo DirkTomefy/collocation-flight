@@ -57,6 +57,8 @@ Flight::group('', function () {
 Flight::route('POST /products', [ProductController::class, 'store']);
 Flight::route('GET /products/@id:[0-9]+/edit', [ProductController::class, 'edit']);
 Flight::route('POST /products/@id:[0-9]+', [ProductController::class, 'update']);
+        Flight::route('GET /products/@id:[0-9]+/delete', [ProductController::class, 'confirmDelete']);
+        Flight::route('POST /products/@id:[0-9]+/delete', [ProductController::class, 'destroy']);
     }, [new RoleMiddleware('gestionnaire')]);
 
     Flight::group('', function () {

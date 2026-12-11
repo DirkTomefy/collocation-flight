@@ -26,7 +26,7 @@
                                 <td class="text-nowrap">{{ item.deleted_at|date('d/m/Y H:i') }}</td>
                                 <td class="text-end">
                                     {% if item.blocked %}
-                                        <span class="text-muted">Conservé : lié à des commandes</span>
+                                        <span class="text-muted">Conservé : lié à des commandes ou au stock</span>
                                     {% else %}
                                         <a href="/admin/trash/{{ type }}/{{ item.id }}/delete" class="btn btn-outline-danger btn-sm">Effacer définitivement</a>
                                     {% endif %}

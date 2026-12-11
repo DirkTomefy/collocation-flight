@@ -51,7 +51,7 @@ class TrashController
         if (TrashModel::purge($type, (int) $id)) {
             flash('success', 'Élément effacé définitivement.');
         } else {
-            flash('error', 'Effacement refusé : des commandes sont liées à cet élément.');
+            flash('error', 'Effacement refusé : des commandes ou un historique de stock sont liés à cet élément.');
         }
 
         Flight::redirect('/admin/trash');

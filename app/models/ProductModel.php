@@ -179,6 +179,22 @@ class ProductModel
             return true;
         });
     }
+    public static function isOrdered(int $id): bool
+    {
+        return Flight::db()->fetchRow('SELECT id FROM order_lines WHERE product_id = ?', [$id]) !== null;
+    }
+
+    public static function delete(int $id): bool
+    {
+        $statement = Flight::db()->runQuery(
+            'UPDATE products SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL
+             AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id = products.id)',
+            [$id]
+        );
+
+        return $statement->rowCount() === 1;
+    }
+
        public static function findById(int $id): ?array
     {
         $row = Flight::db()->fetchRow(

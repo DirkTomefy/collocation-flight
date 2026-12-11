@@ -1,0 +1,22 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Supprimer {{ product.name }} - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="card app-card mx-auto">
+        <div class="card-body">
+            <h1>Supprimer « {{ product.name }} » ?</h1>
+            {% if ordered %}
+                <p class="app-flash app-flash-error">Suppression impossible : ce produit a déjà été commandé.</p>
+                <a href="/products/{{ product.id }}" class="btn btn-outline-dark btn-sm">Retour au produit</a>
+            {% else %}
+                <p class="app-flash app-flash-warning">Le produit sera retiré des listes. Seul un administrateur peut l'effacer définitivement.</p>
+                <form method="post" action="/products/{{ product.id }}/delete" class="d-flex gap-2">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                    <a href="/products/{{ product.id }}" class="btn btn-outline-dark btn-sm">Annuler</a>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -8,6 +8,7 @@
         <a href="/products" class="btn btn-outline-dark btn-sm ms-auto">Retour à la liste</a>
         {% if current_user.role in ['gestionnaire', 'admin'] %}
             <a href="/products/{{ product.id }}/edit" class="btn btn-dark btn-sm">Modifier</a>
+            <a href="/products/{{ product.id }}/delete" class="btn btn-outline-danger btn-sm">Supprimer</a>
         {% endif %}
     </div>
 

@@ -157,6 +157,44 @@ class ProductController
         $this->renderForm($product, $product, []);
     }
 
+    public function confirmDelete(string $id): void
+    {
+        $product = ProductModel::findById((int) $id);
+
+        if ($product === null) {
+            Flight::notFound();
+            return;
+        }
+
+        view('products/delete', [
+            'product'    => $product,
+            'ordered'    => ProductModel::isOrdered((int) $id),
+            'breadcrumb' => [
+                ['label' => 'Accueil', 'url' => '/'],
+                ['label' => 'Produits', 'url' => '/products'],
+                ['label' => $product['name'], 'url' => '/products/' . $product['id']],
+                ['label' => 'Supprimer', 'url' => null],
+            ],
+        ]);
+    }
+
+    public function destroy(string $id): void
+    {
+        if (ProductModel::findById((int) $id) === null) {
+            Flight::notFound();
+            return;
+        }
+
+        if (!ProductModel::delete((int) $id)) {
+            flash('error', 'Suppression refusée : ce produit a déjà été commandé.');
+            Flight::redirect('/products/' . (int) $id);
+            return;
+        }
+
+        flash('success', 'Produit supprimé.');
+        Flight::redirect('/products');
+    }
+
     private function renderForm(?array $product, array $values, array $errors): void
     {
         $breadcrumb = [

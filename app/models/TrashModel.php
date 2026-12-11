@@ -13,7 +13,8 @@ class TrashModel
                                EXISTS (SELECT 1 FROM orders WHERE customer_id = t.id) AS blocked
                         FROM customers t',
         'products'  => 'SELECT t.id, t.name AS label, t.deleted_at,
-                               EXISTS (SELECT 1 FROM order_lines WHERE product_id = t.id) AS blocked
+                               EXISTS (SELECT 1 FROM order_lines WHERE product_id = t.id)
+                               OR EXISTS (SELECT 1 FROM stock_movements WHERE product_id = t.id) AS blocked
                         FROM products t',
     ];
 
@@ -22,7 +23,8 @@ class TrashModel
         'customers' => 'DELETE FROM customers WHERE id = ? AND deleted_at IS NOT NULL
                         AND NOT EXISTS (SELECT 1 FROM orders WHERE customer_id = customers.id)',
         'products'  => 'DELETE FROM products WHERE id = ? AND deleted_at IS NOT NULL
-                        AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id = products.id)',
+                        AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id = products.id)
+                        AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE product_id = products.id)',
     ];
 
     public static function all(): array

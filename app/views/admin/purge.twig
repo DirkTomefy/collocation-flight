@@ -8,7 +8,7 @@
             <h1>Effacer définitivement ?</h1>
             <p>{{ item.label }}</p>
             {% if item.blocked %}
-                <p class="app-flash app-flash-error">Effacement impossible : des commandes sont liées à cet élément.</p>
+                <p class="app-flash app-flash-error">Effacement impossible : des commandes ou un historique de stock sont liés à cet élément.</p>
                 <a href="/admin/trash" class="btn btn-outline-dark btn-sm">Retour à la corbeille</a>
             {% else %}
                 <p class="app-flash app-flash-warning">
