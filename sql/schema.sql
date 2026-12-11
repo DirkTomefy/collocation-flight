@@ -90,6 +90,13 @@ CREATE TABLE reset_requests (
 );
 CREATE INDEX idx_reset_requests_email ON reset_requests(email, requested_at);
 
+CREATE TABLE verification_requests (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  email        TEXT NOT NULL,
+  requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_verification_requests_email ON verification_requests(email, requested_at);
+
 
 ALTER TABLE products
     ADD COLUMN stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0);
