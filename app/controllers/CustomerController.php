@@ -67,6 +67,10 @@ class CustomerController
 
     public function store(): void
     {
+        if (already_sent()) {
+            return;
+        }
+
         $data   = $this->submitted();
         $errors = $this->validate($data);
 
@@ -78,6 +82,7 @@ class CustomerController
 
         $id = CustomerModel::insert($data['name'], $data['phone'], $data['address']);
 
+        mark_sent('/customers/' . $id);
         flash('success', 'Client enregistré.');
         Flight::redirect('/customers/' . $id);
     }

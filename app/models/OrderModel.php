@@ -51,7 +51,7 @@ class OrderModel
              JOIN users u ON u.id = o.user_id
              LEFT JOIN order_lines l ON l.order_id = o.id
              LEFT JOIN products p ON p.id = l.product_id
-             WHERE o.id = ?
+             WHERE o.id = ? AND o.deleted_at IS NULL
              ORDER BY l.id',
             [$id]
         );
@@ -115,7 +115,9 @@ class OrderModel
         Flight::db()->transaction(function ($db) use ($orderId, $lines) {
             $data = ['updated_at' => gmdate('Y-m-d H:i:s')];
 
-            if ($db->update('orders', $data, 'id = ? AND status = ?', [$orderId, 'draft']) !== 1) {
+            $draft = 'id = ? AND status = ? AND deleted_at IS NULL';
+
+            if ($db->update('orders', $data, $draft, [$orderId, 'draft']) !== 1) {
                 throw new InvalidArgumentException('Cette commande ne peut plus être modifiée.');
             }
 
@@ -162,8 +164,9 @@ class OrderModel
 
         $statement = Flight::db()->runQuery(
             'INSERT INTO order_lines (order_id, product_id, quantity, unit_price)
-             SELECT ?, id, ?, COALESCE(CAST(? AS INTEGER), price) FROM products WHERE id = ?',
-            [$orderId, $quantity, $unitPrice, $productId]
+             SELECT ?, id, ?, COALESCE(CAST(? AS INTEGER), price) FROM products
+             WHERE id = ? AND (deleted_at IS NULL OR ? IS NOT NULL)',
+            [$orderId, $quantity, $unitPrice, $productId, $unitPrice]
         );
 
         if ($statement->rowCount() !== 1) {
@@ -173,14 +176,14 @@ class OrderModel
 
     public static function findStatus(int $id): ?string
     {
-        $row = Flight::db()->fetchRow('SELECT status FROM orders WHERE id = ?', [$id]);
+        $row = Flight::db()->fetchRow('SELECT status FROM orders WHERE id = ? AND deleted_at IS NULL', [$id]);
 
         return $row === null ? null : $row['status'];
     }
 
     public static function findOwnerId(int $id): ?int
     {
-        $row = Flight::db()->fetchRow('SELECT user_id FROM orders WHERE id = ?', [$id]);
+        $row = Flight::db()->fetchRow('SELECT user_id FROM orders WHERE id = ? AND deleted_at IS NULL', [$id]);
 
         return $row === null ? null : (int) $row['user_id'];
     }
@@ -193,27 +196,40 @@ class OrderModel
 
         $data = ['status' => $to, 'updated_at' => gmdate('Y-m-d H:i:s')];
 
-        return Flight::db()->update('orders', $data, 'id = ? AND status = ?', [$id, $from]) === 1;
+        $current = 'id = ? AND status = ? AND deleted_at IS NULL';
+
+        return Flight::db()->update('orders', $data, $current, [$id, $from]) === 1;
     }
 
     public static function delete(int $id): void
     {
-        Flight::db()->delete('orders', 'id = ?', [$id]);
+        $data = ['deleted_at' => gmdate('Y-m-d H:i:s')];
+
+        Flight::db()->update('orders', $data, 'id = ? AND deleted_at IS NULL', [$id]);
     }
 
-    public static function productOptions(): array
+    public static function productOptions(array $keep = []): array
     {
+        $where = 'deleted_at IS NULL';
+        if ($keep !== []) {
+            $where .= ' OR id IN (' . implode(',', array_fill(0, count($keep), '?')) . ')';
+        }
+        $sql = "SELECT id, name, price FROM products WHERE $where ORDER BY name COLLATE NOCASE";
+
         $options = [];
-        foreach (Flight::db()->fetchAll('SELECT id, name, price FROM products ORDER BY name COLLATE NOCASE') as $row) {
+        foreach (Flight::db()->fetchAll($sql, array_values($keep)) as $row) {
             $options[(int) $row['id']] = ['name' => $row['name'], 'price' => (int) $row['price']];
         }
 
         return $options;
     }
 
-    public static function customerOptions(): array
+    public static function customerOptions(?int $keep = null): array
     {
-        return Flight::db()->fetchPairs('SELECT id, name FROM customers ORDER BY name COLLATE NOCASE');
+        return Flight::db()->fetchPairs(
+            'SELECT id, name FROM customers WHERE deleted_at IS NULL OR id = ? ORDER BY name COLLATE NOCASE',
+            [$keep]
+        );
     }
 
     private static function count(string $where, array $params): int
@@ -246,7 +262,7 @@ class OrderModel
         return "$column $way, o.id $way";
     }
 
-    private static function where(array $filters): array
+    public static function where(array $filters): array
     {
         $values = [
             'o.status = ?'                      => self::status($filters['status'] ?? null),
@@ -256,7 +272,7 @@ class OrderModel
         ];
         $values = array_filter($values, fn ($value) => $value !== null);
 
-        $conditions = array_keys($values);
+        $conditions = ['o.deleted_at IS NULL', ...array_keys($values)];
         $params = array_values($values);
         $term = self::term($filters['q'] ?? null);
 
@@ -265,7 +281,7 @@ class OrderModel
             array_push($params, $term, '%' . strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%');
         }
 
-        return [$conditions ? 'WHERE ' . implode(' AND ', $conditions) : '', $params];
+        return ['WHERE ' . implode(' AND ', $conditions), $params];
     }
 
     public static function term(mixed $value): ?string

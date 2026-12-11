@@ -57,7 +57,7 @@ class ProductModel
 
     private static function where(array $filters): array
     {
-        $clauses = [];
+        $clauses = ['p.deleted_at IS NULL'];
         $params  = [];
 
         $categoryId = self::id($filters['category_id'] ?? null);
@@ -75,7 +75,7 @@ class ProductModel
             $params[]  = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word) . '%';
         }
 
-        return [$clauses ? 'WHERE ' . implode(' AND ', $clauses) : '', $params];
+        return ['WHERE ' . implode(' AND ', $clauses), $params];
     }
 
     private static function id(mixed $value): ?int

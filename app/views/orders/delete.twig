@@ -11,7 +11,7 @@
                 {{ order.lines|length }} ligne{{ order.lines|length > 1 ? 's' }},
                 total {{ order.total|number_format(0, ',', ' ') }} Ar.
             </p>
-            <p class="app-flash app-flash-warning">La commande et ses lignes seront effacées. Cette action est définitive.</p>
+            <p class="app-flash app-flash-warning">La commande sera retirée des listes. Seul un administrateur peut l'effacer définitivement.</p>
             <form method="post" action="/orders/{{ order.id }}/delete" class="d-flex gap-2">
                 {{ csrf_field() }}
                 <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>

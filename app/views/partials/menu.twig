@@ -7,6 +7,7 @@
         { url: '/orders', label: 'Commandes', show: true },
         { url: '/dashboard', label: 'Tableau de bord', show: manager },
         { url: '/users', label: 'Comptes', show: current_user.role == 'admin' },
+        { url: '/admin/trash', label: 'Corbeille', show: current_user.role == 'admin' },
         { url: '/profile', label: 'Profil', show: true },
     ] %}
 {% else %}

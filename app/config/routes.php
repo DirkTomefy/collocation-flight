@@ -2,10 +2,12 @@
 
 use App\controllers\AuthController;
 use App\controllers\CustomerController;
+use App\controllers\DashboardController;
 use App\controllers\HomeController;
 use App\controllers\OrderController;
 use App\controllers\PasswordController;
 use App\controllers\ProductController;
+use App\controllers\TrashController;
 use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
 use App\controllers\UserController;
@@ -36,6 +38,7 @@ Flight::group('', function () {
     Flight::route('GET /orders/@id:[0-9]+', [OrderController::class, 'show']);
 
     Flight::group('', function () {
+        Flight::route('GET /dashboard', [DashboardController::class, 'index']);
         Flight::route('GET /users', [UserController::class, 'index']);
         Flight::route('GET /customers', [CustomerController::class, 'index']);
         Flight::route('GET /customers/@id:[0-9]+', [CustomerController::class, 'show']);
@@ -69,5 +72,8 @@ Flight::route('POST /products/@id:[0-9]+', [ProductController::class, 'update'])
         Flight::route('POST /products', [ProductController::class, 'store']);
         Flight::route('GET /products/@id:[0-9]+/edit', [ProductController::class, 'edit']);
         Flight::route('POST /products/@id:[0-9]+', [ProductController::class, 'update']);
+        Flight::route('GET /admin/trash', [TrashController::class, 'index']);
+        Flight::route('GET /admin/trash/@type:[a-z]+/@id:[0-9]+/delete', [TrashController::class, 'confirm']);
+        Flight::route('POST /admin/trash/@type:[a-z]+/@id:[0-9]+/delete', [TrashController::class, 'destroy']);
     }, [new RoleMiddleware('admin')]);
 }, [new AuthMiddleware()]);
