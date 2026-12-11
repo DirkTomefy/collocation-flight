@@ -4,6 +4,7 @@ namespace App\models;
 
 use Flight;
 use InvalidArgumentException;
+use PDOException;
 
 class ProductModel
 {
@@ -118,6 +119,32 @@ class ProductModel
 
         if ((int) Flight::db()->fetchField('SELECT COUNT(*) FROM categories WHERE id = ?', [$categoryId]) === 0) {
             throw new InvalidArgumentException('Catégorie inconnue.');
+        }
+    }
+    public static function insert(string $name, int $categoryId, int $price, int $stock, ?int $userId = null): int
+    {
+        self::validate($name, $categoryId, $price, $stock);
+
+        try {
+            return Flight::db()->transaction(function ($db) use ($name, $categoryId, $price, $stock, $userId) {
+                $id = (int) $db->insert('products', [
+                    'name'        => trim($name),
+                    'category_id' => $categoryId,
+                    'price'       => $price,
+                    'stock'       => $stock,
+                ]);
+
+                if ($stock > 0) {
+                    StockMovementModel::record($id, $stock, 0, $stock, $userId, 'Stock initial');
+                }
+
+                return $id;
+            });
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new InvalidArgumentException('Ce nom de produit existe déjà.');
+            }
+            throw $e;
         }
     }
 }
