@@ -22,6 +22,10 @@ class AuthController
     }
     public function register(): void
     {
+        if (already_sent()) {
+            return;
+        }
+
         $name     = trim(input('name'));
         $email    = trim(input('email'));
         $password = input('password');
@@ -30,6 +34,7 @@ class AuthController
         $result = UserModel::register($name, $email, $password, $confirm);
 
         if (!$result['errors']) {
+            mark_sent('/login');
             flash('success', 'Compte créé. Vous pouvez vous connecter.');
             Flight::redirect('/login');
             return;

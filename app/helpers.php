@@ -37,6 +37,33 @@ function csrf_field(): string
         . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
 }
 
+function form_token_field(): string
+{
+    return '<input type="hidden" name="_form" value="' . bin2hex(random_bytes(16)) . '">';
+}
+
+function already_sent(): bool
+{
+    $url = $_SESSION['sent_forms'][input('_form')] ?? null;
+
+    if ($url === null) {
+        return false;
+    }
+
+    flash('warning', 'Ce formulaire a déjà été envoyé : rien n\'a été créé en double.');
+    Flight::redirect($url);
+
+    return true;
+}
+
+function mark_sent(string $url): void
+{
+    if (input('_form') !== '') {
+        $_SESSION['sent_forms'][input('_form')] = $url;
+        $_SESSION['sent_forms'] = array_slice($_SESSION['sent_forms'], -20, null, true);
+    }
+}
+
 function send_mail(string $to, string $subject, string $body): void
 {
     $to = str_replace(["\r", "\n"], '', $to);
