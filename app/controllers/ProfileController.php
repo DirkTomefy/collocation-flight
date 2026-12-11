@@ -9,21 +9,32 @@ class ProfileController
 {
     public function show(): void
     {
-        $this->render(UserModel::findProfile((int) $_SESSION['user_id']), []);
+        $this->render('index', 'Profil', [
+            'profile' => UserModel::findProfile((int) $_SESSION['user_id']),
+        ]);
+    }
+
+    public function edit(): void
+    {
+        $this->render('edit', 'Modifier', [
+            'old'    => UserModel::findProfile((int) $_SESSION['user_id']),
+            'errors' => [],
+        ]);
     }
 
     public function update(): void
     {
-        //! l'identifiant vient de la session, jamais du formulaire
-        $id    = (int) $_SESSION['user_id'];
         $name  = trim(input('name'));
         $email = trim(input('email'));
 
-        $errors = UserModel::updateProfile($id, $name, $email);
+        $errors = UserModel::updateProfile((int) $_SESSION['user_id'], $name, $email);
 
         if ($errors) {
             Flight::response()->status(422);
-            $this->render(['name' => $name, 'email' => $email], $errors);
+            $this->render('edit', 'Modifier', [
+                'old'    => ['name' => $name, 'email' => $email],
+                'errors' => $errors,
+            ]);
             return;
         }
 
@@ -32,15 +43,39 @@ class ProfileController
         Flight::redirect('/profile');
     }
 
-    private function render(array $old, array $errors): void
+    public function editPassword(): void
     {
-        view('profile/index', [
-            'old'        => $old,
-            'errors'     => $errors,
-            'breadcrumb' => [
-                ['label' => 'Accueil', 'url' => '/'],
-                ['label' => 'Profil', 'url' => null],
-            ],
-        ]);
+        $this->render('password', 'Mot de passe', ['errors' => []]);
+    }
+
+    public function updatePassword(): void
+    {
+        $errors = UserModel::changePassword(
+            (int) $_SESSION['user_id'],
+            input('current_password'),
+            input('password'),
+            input('password_confirm')
+        );
+
+        if ($errors) {
+            Flight::response()->status(422);
+            $this->render('password', 'Mot de passe', ['errors' => $errors]);
+            return;
+        }
+
+        session_regenerate_id(true);
+        flash('success', 'Mot de passe modifié.');
+        Flight::redirect('/profile');
+    }
+
+    private function render(string $page, string $label, array $data): void
+    {
+        $breadcrumb = [['label' => 'Accueil', 'url' => '/']];
+        if ($page !== 'index') {
+            $breadcrumb[] = ['label' => 'Profil', 'url' => '/profile'];
+        }
+        $breadcrumb[] = ['label' => $label, 'url' => null];
+
+        view('profile/' . $page, $data + ['breadcrumb' => $breadcrumb]);
     }
 }
