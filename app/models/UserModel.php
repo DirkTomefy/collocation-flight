@@ -215,7 +215,6 @@ class UserModel
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150) {
             $errors['email'] = 'Adresse e-mail invalide.';
         } else {
-            //! on ignore son propre compte : garder le même e-mail est permis
             $other = self::findByEmail($email);
             if ($other !== null && (int) $other['id'] !== $userId) {
                 $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
@@ -234,6 +233,26 @@ class UserModel
             }
             return ['email' => 'Cette adresse e-mail est déjà utilisée.'];
         }
+
+        return [];
+    }
+        public static function changePassword(int $userId, string $current, string $password, string $confirm): array
+    {
+        $profile = self::findProfile($userId);
+
+        
+        if (self::authenticate($profile['email'], $current) === null) {
+            return ['current_password' => 'Mot de passe actuel incorrect. Après 5 échecs, le compte est bloqué 15 minutes.'];
+        }
+
+        $errors = self::passwordErrors($password, $confirm);
+        if ($errors) {
+            return $errors;
+        }
+
+        self::updatePassword($userId, $password);
+        
+        Flight::db()->delete('tokens', 'user_id = ?', [$userId]);
 
         return [];
     }
