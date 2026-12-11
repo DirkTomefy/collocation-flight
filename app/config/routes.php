@@ -6,6 +6,7 @@ use App\controllers\HomeController;
 use App\controllers\OrderController;
 use App\controllers\PasswordController;
 use App\controllers\ProductController;
+use App\controllers\TrashController;
 use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
 use App\controllers\UserController;
@@ -61,5 +62,6 @@ Flight::group('', function () {
         Flight::route('POST /customers/@id:[0-9]+/delete', [CustomerController::class, 'destroy']);
         Flight::route('POST /customers/@id:[0-9]+', [CustomerController::class, 'update']);
         Flight::route('GET /products', [ProductController::class, 'index']);
+        Flight::route('POST /admin/trash/@type:[a-z]+/@id:[0-9]+/delete', [TrashController::class, 'destroy']);
     }, [new RoleMiddleware('admin')]);
 }, [new AuthMiddleware()]);
