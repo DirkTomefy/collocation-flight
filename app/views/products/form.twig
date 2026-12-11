@@ -12,6 +12,7 @@
 
     <form method="post" action="{{ action }}" class="app-form" novalidate>
         {{ csrf_field() }}
+        {{ form_token_field() }}
 
         <div class="mb-3">
             <label class="form-label" for="name">Nom</label>

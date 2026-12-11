@@ -1,0 +1,24 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ product.name }} - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="app-title mb-0">{{ product.name }}</h1>
+        <a href="/products" class="btn btn-outline-dark btn-sm ms-auto">Retour à la liste</a>
+        {% if current_user.role in ['gestionnaire', 'admin'] %}
+            <a href="/products/{{ product.id }}/edit" class="btn btn-dark btn-sm">Modifier</a>
+        {% endif %}
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-2">Catégorie</dt>
+        <dd class="col-sm-10">{{ product.category_name }}</dd>
+        <dt class="col-sm-2">Prix</dt>
+        <dd class="col-sm-10">{{ product.price|number_format(0, ',', ' ') }} Ar</dd>
+        <dt class="col-sm-2">Stock</dt>
+        <dd class="col-sm-10">{{ product.stock }}</dd>
+        <dt class="col-sm-2">Disponibilité</dt>
+        <dd class="col-sm-10">{{ product.available ? 'Disponible' : 'Indisponible' }}</dd>
+    </dl>
+{% endblock %}

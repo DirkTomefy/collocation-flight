@@ -44,17 +44,17 @@ INSERT INTO categories (id, name) VALUES
   (3, 'Charges');
 
 -- Produits
-INSERT INTO products (id, category_id, name, price) VALUES
-  (1,  1, 'Riz (1 kg)',              3000),
-  (2,  1, 'Huile (1 L)',             9000),
-  (3,  1, 'Sucre (1 kg)',            4000),
-  (4,  1, 'Café (250 g)',            6000),
-  (5,  2, 'Savon',                   1500),
-  (6,  2, 'Lessive',                 5000),
-  (7,  2, 'Éponge',                   800),
-  (8,  3, 'Électricité (recharge)', 20000),
-  (9,  3, 'Eau (facture)',          15000),
-  (10, 3, 'Internet (mois)',        60000);
+INSERT INTO products (id, category_id, name, price, stock) VALUES
+  (1,  1, 'Riz (1 kg)',              3000, 40),
+  (2,  1, 'Huile (1 L)',             9000, 12),
+  (3,  1, 'Sucre (1 kg)',            4000, 25),
+  (4,  1, 'Café (250 g)',            6000,  3),
+  (5,  2, 'Savon',                   1500, 30),
+  (6,  2, 'Lessive',                 5000,  8),
+  (7,  2, 'Éponge',                   800, 15),
+  (8,  3, 'Électricité (recharge)', 20000,  5),
+  (9,  3, 'Eau (facture)',          15000,  2),
+  (10, 3, 'Internet (mois)',        60000,  1);
 
 -- Commandes
 INSERT INTO orders (id, customer_id, user_id, status, created_at) VALUES
