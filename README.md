@@ -94,7 +94,7 @@ Ouvrir <http://localhost:8000/>.
 
 ## E-mails
 
-L'envoi est simulé : aucun e-mail ne part. Les messages, dont les liens, sont écrits dans `storage/mails.log`. À l'inscription, un lien de vérification de l'adresse (24 heures, une seule fois) y est ajouté. Sur la page de connexion, il est possible de demander un nouveau lien : au maximum 3 demandes par adresse et par heure, uniquement si le compte existe et n'est pas encore vérifié. Le lien de mot de passe oublié est valable 1 heure, une seule fois, avec 3 demandes par adresse et par heure.
+L'envoi est simulé : aucun e-mail ne part. Les messages, dont les liens, sont écrits dans `storage/mails.log`. À l'inscription, un lien de vérification de l'adresse (24 heures, une seule fois) y est ajouté. Tant que l'adresse n'est pas vérifiée, l'accès aux pages et actions de l'application est bloqué ; la page dédiée de vérification permet de renvoyer le lien (au maximum 3 demandes par adresse et par heure) ou de se déconnecter. Le lien de mot de passe oublié est valable 1 heure, une seule fois, avec 3 demandes par adresse et par heure.
 
 L'adresse utilisée dans les liens est `app.url` dans `app/config/config.php`. La changer si le serveur tourne sur un autre port.
 
