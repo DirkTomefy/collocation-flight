@@ -30,6 +30,7 @@ class AuthController
         $result = UserModel::register($name, $email, $password, $confirm);
 
         if (!$result['errors']) {
+            flash('success', 'Compte créé. Vous pouvez vous connecter.');
             Flight::redirect('/login');
             return;
         }
@@ -75,6 +76,7 @@ class AuthController
         $_SESSION['user_id']       = (int) $user['id'];
         $_SESSION['user_name']     = (string) $user['name'];
         $_SESSION['last_activity'] = time();
+        flash('success', 'Connexion réussie.');
  
         Flight::redirect('/');
     }
@@ -82,11 +84,8 @@ class AuthController
     public function logout(): void
     {
         $_SESSION = [];
-        if (ini_get('session.use_cookies')) {
-            $p = session_get_cookie_params();
-            setcookie(session_name(), '', time() - 3600, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
-        }
-        session_destroy();
+        session_regenerate_id(true);
+        flash('success', 'Vous êtes déconnecté.');
 
         Flight::redirect('/login');
     }

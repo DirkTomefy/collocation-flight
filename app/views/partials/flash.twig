@@ -1,6 +1,7 @@
 {% for flash in flash_messages() %}
     {% set bootstrap_type = flash.type == 'error' ? 'danger' : flash.type %}
-    <div class="alert alert-{{ bootstrap_type }}" role="alert">
-        {{ flash.message }}
+    {% set icon = { success: '✓', error: '✕', warning: '!' }[flash.type]|default('i') %}
+    <div class="alert alert-{{ bootstrap_type }}" role="{{ flash.type == 'error' ? 'alert' : 'status' }}">
+        <span aria-hidden="true">{{ icon }}</span> {{ flash.message }}
     </div>
 {% endfor %}
