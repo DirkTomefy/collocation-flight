@@ -80,6 +80,43 @@ class ProductController
         Flight::response()->status(422);
         $this->renderForm(null, $data, $errors);
     }
+
+      public function update(string $id): void
+    {
+        $productId = (int) $id;
+        $product   = ProductModel::findById($productId);
+
+        if ($product === null) {
+            Flight::notFound();
+            return;
+        }
+
+        $data   = $this->submitted();
+        $errors = $this->validate($data, false);
+
+        if ($errors === []) {
+            try {
+                ProductModel::update(
+                    $productId,
+                    (int) $data['category_id'],
+                    (int) $data['price'],
+                    (int) $data['stock'],
+                    $this->userId(),
+                    $data['reason'] !== '' ? $data['reason'] : 'Modification manuelle'
+                );
+
+                flash('success', 'Produit modifié.');
+                Flight::redirect('/products');
+                return;
+            } catch (InvalidArgumentException $e) {
+                $errors = $this->modelErrors($e);
+            }
+        }
+
+        Flight::response()->status(422);
+        $this->renderForm($product, $data, $errors);
+    }
+
     private function renderForm(?array $product, array $values, array $errors): void
     {
         $breadcrumb = [
