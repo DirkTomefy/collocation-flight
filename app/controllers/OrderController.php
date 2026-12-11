@@ -2,6 +2,7 @@
 
 namespace App\controllers;
 
+use App\models\AuditModel;
 use App\middlewares\AuthMiddleware;
 use App\models\OrderModel;
 use Flight;
@@ -218,6 +219,7 @@ class OrderController
         }
 
         OrderModel::delete($orderId);
+        AuditModel::record('soft_delete', (int) $_SESSION['user_id'], 'orders', $orderId);
         flash('success', 'Commande n° ' . $orderId . ' supprimée.');
         Flight::redirect('/orders');
     }

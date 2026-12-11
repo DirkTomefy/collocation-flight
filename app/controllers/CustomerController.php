@@ -2,6 +2,7 @@
 
 namespace App\controllers;
 
+use App\models\AuditModel;
 use App\models\CustomerModel;
 use Flight;
 
@@ -183,6 +184,7 @@ class CustomerController
             return;
         }
 
+        AuditModel::record('soft_delete', (int) $_SESSION['user_id'], 'customers', (int) $id);
         flash('success', 'Client désactivé.');
         Flight::redirect('/customers');
     }
