@@ -1,0 +1,60 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Produits - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="app-title mb-0">Produits</h1>
+    </div>
+
+    <form method="get" action="/products" class="app-filters">
+        <label>Recherche
+            <input type="search" name="q" value="{{ keyword }}" class="form-control form-control-sm" placeholder="Nom du produit">
+        </label>
+        <label>Catégorie
+            <select name="category" class="form-select form-select-sm">
+                <option value="">Toutes</option>
+                {% for id, name in categories %}
+                    <option value="{{ id }}"{% if categoryId == id %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="direction" value="{{ direction }}">
+        <button type="submit" class="btn btn-dark btn-sm">Filtrer</button>
+        <a href="/products" class="btn btn-outline-dark btn-sm">Réinitialiser</a>
+    </form>
+
+    {% if products is empty %}
+        <p class="app-empty">Aucun produit</p>
+    {% else %}
+        <p class="app-count">{{ total }} produit{{ total > 1 ? 's' }}</p>
+        <div class="table-responsive">
+            <table class="table table-bordered app-table">
+                <thead>
+                    <tr>
+                        {% for key, title in { name: 'Nom', category: 'Catégorie', price: 'Prix' } %}
+                            {% set current = sort == key %}
+                            {% set next = current and direction == 'asc' ? 'desc' : 'asc' %}
+                            <th scope="col"{% if current %} aria-sort="{{ direction == 'asc' ? 'ascending' : 'descending' }}"{% endif %}>
+                                <a href="/products?{{ params|merge({ sort: key, direction: next })|url_encode }}">
+                                    {{ title }}{% if current %} <span aria-hidden="true">{{ direction == 'asc' ? '▲' : '▼' }}</span>{% endif %}
+                                </a>
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.category_name }}</td>
+                            <td class="text-nowrap">{{ product.price|number_format(0, ',', ' ') }} Ar</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.twig' with { path: '/products', params: params, page: page, pages: pages } only %}
+    {% endif %}
+{% endblock %}
