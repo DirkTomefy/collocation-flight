@@ -79,6 +79,7 @@ Puis lancer, dans cet ordre, seulement les scripts jamais passés sur cette base
 | `migrate_stock.sql` | le stock des produits et son historique |
 | `migrate_email_verification.sql` | la vérification de l'adresse e-mail et le type des jetons |
 | `migrate_verification_requests.sql` | la limite des renvois de vérification |
+| `migrate_audit_logs.sql` | le journal des actions sensibles |
 
 ```bash
 sqlite3 -bail storage/database.sqlite < sql/migrate/migrate_stock.sql

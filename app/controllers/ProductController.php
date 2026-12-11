@@ -2,6 +2,7 @@
 
 namespace App\controllers;
 
+use App\models\AuditModel;
 use App\models\ProductModel;
 use Flight;
 use InvalidArgumentException;
@@ -191,6 +192,7 @@ class ProductController
             return;
         }
 
+        AuditModel::record('soft_delete', (int) $_SESSION['user_id'], 'products', (int) $id);
         flash('success', 'Produit supprimé.');
         Flight::redirect('/products');
     }

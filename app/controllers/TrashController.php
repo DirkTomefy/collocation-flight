@@ -2,6 +2,7 @@
 
 namespace App\controllers;
 
+use App\models\AuditModel;
 use App\models\TrashModel;
 use Flight;
 
@@ -43,12 +44,15 @@ class TrashController
 
     public function destroy(string $type, string $id): void
     {
-        if (TrashModel::find($type, (int) $id) === null) {
+        $item = TrashModel::find($type, (int) $id);
+
+        if ($item === null) {
             Flight::notFound();
             return;
         }
 
         if (TrashModel::purge($type, (int) $id)) {
+            AuditModel::record('hard_delete', (int) $_SESSION['user_id'], $type, (int) $id, $item['label']);
             flash('success', 'Élément effacé définitivement.');
         } else {
             flash('error', 'Effacement refusé : des commandes ou un historique de stock sont liés à cet élément.');

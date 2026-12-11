@@ -114,3 +114,16 @@ CREATE TABLE stock_movements (
   CHECK (stock_after = stock_before + delta)
 );
 CREATE INDEX idx_stock_movements_product ON stock_movements(product_id, created_at);
+
+CREATE TABLE audit_logs (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+  action      TEXT NOT NULL,
+  target_type TEXT NULL,
+  target_id   INTEGER NULL,
+  details     TEXT NULL,
+  created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_audit_logs_created_at ON audit_logs(created_at);
+CREATE INDEX idx_audit_logs_action ON audit_logs(action);
+CREATE INDEX idx_audit_logs_user_id ON audit_logs(user_id);

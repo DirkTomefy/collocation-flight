@@ -2,6 +2,7 @@
 
 namespace App\controllers;
 
+use App\models\AuditModel;
 use App\models\UserModel;
 use Flight;
 
@@ -77,6 +78,7 @@ class AuthController
         $user = UserModel::authenticate($email, $password);
  
         if ($user === null) {
+            $this->logFailedLogin($email);
             Flight::response()->status(401);
             view('auth/login', [
                 'error'   => 'E-mail ou mot de passe incorrect. Après 5 échecs, le compte est bloqué 15 minutes.',
@@ -93,6 +95,15 @@ class AuthController
         flash('success', 'Connexion réussie.');
  
         Flight::redirect(UserModel::isVerified((int) $user['id']) ? '/' : '/verification-required');
+    }
+
+    private function logFailedLogin(string $email): void
+    {
+        $email = UserModel::normalizeEmail($email);
+        $account = UserModel::findByEmail($email);
+        $details = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : 'adresse non valide';
+
+        AuditModel::record('login_failed', null, 'users', $account === null ? null : (int) $account['id'], $details);
     }
 
     public function logout(): void
