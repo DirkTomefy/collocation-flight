@@ -24,11 +24,25 @@ class DashboardController
             'revenue'    => array_sum($daily),
             'pending'    => DashboardModel::pendingCount($from, $to),
             'daily'      => $daily,
+            'scale'      => $this->scale(max($daily)),
             'breadcrumb' => [
                 ['label' => 'Accueil', 'url' => '/'],
                 ['label' => 'Tableau de bord', 'url' => null],
             ],
         ]);
+    }
+
+    private function scale(int $max): int
+    {
+        $step = 10 ** max(0, strlen((string) $max) - 1);
+
+        foreach ([1, 2, 4, 5, 10] as $factor) {
+            if ($factor * $step >= $max) {
+                return $factor * $step;
+            }
+        }
+
+        return $max;
     }
 
     private function period(): array
