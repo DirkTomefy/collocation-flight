@@ -19,23 +19,57 @@ class VerificationController
         send_mail($email, 'Vérifiez votre adresse', "Lien valable 24 heures, une seule fois :\n$link");
     }
 
-    public function resend(): void
+    public function showPending(): void
     {
-        $email = UserModel::normalizeEmail(input('email'));
-
-        if (mb_strlen($email) <= 150 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            if (TokenModel::countVerificationRequests($email) < self::MAX_REQUESTS) {
-                TokenModel::recordVerificationRequest($email);
-
-                $user = UserModel::findByEmail($email);
-                if ($user !== null && !UserModel::isVerified((int) $user['id'])) {
-                    self::sendLink((int) $user['id'], $email);
-                }
-            }
+        if (empty($_SESSION['user_id'])) {
+            Flight::redirect('/login');
+            return;
         }
 
-        flash('success', 'Si un compte non vérifié correspond à cette adresse, un lien de vérification vient de lui être envoyé.');
-        Flight::redirect('/login');
+        $user = UserModel::findSessionUser((int) $_SESSION['user_id']);
+        if ($user === null) {
+            $_SESSION = [];
+            Flight::redirect('/login');
+            return;
+        }
+
+        if ($user['verified']) {
+            Flight::redirect('/');
+            return;
+        }
+
+        view('auth/verification-required');
+    }
+
+    public function resend(): void
+    {
+        if (empty($_SESSION['user_id'])) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        $userId = (int) $_SESSION['user_id'];
+        if (UserModel::isVerified($userId)) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $email = UserModel::findEmailById($userId);
+        if ($email === null) {
+            $_SESSION = [];
+            Flight::redirect('/login');
+            return;
+        }
+
+        if (TokenModel::countVerificationRequests($email) < self::MAX_REQUESTS) {
+            TokenModel::recordVerificationRequest($email);
+            self::sendLink($userId, $email);
+            flash('success', 'Un nouveau lien de vérification a été envoyé.');
+        } else {
+            flash('warning', 'La limite de renvois est atteinte. Réessayez dans une heure.');
+        }
+
+        Flight::redirect('/verification-required');
     }
 
     public function verify(): void
