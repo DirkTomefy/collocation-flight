@@ -1,0 +1,35 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mon profil - CollocationFlight{% endblock %}
+
+{% set fields = [
+    ['name', 'Nom', 'text', 'name', old.name],
+    ['email', 'E-mail', 'email', 'email', old.email],
+] %}
+
+{% block content %}
+    <h1>Mon profil</h1>
+    <div class="card app-card">
+        <div class="card-body">
+            <h2 class="h5">Informations</h2>
+            <form method="post" action="/profile" novalidate>
+                {{ csrf_field() }}
+                {% for field in fields %}
+                    {% set key = field[0] %}
+                    {% set error = errors[key]|default(null) %}
+                    <div class="mb-field">
+                        <label for="{{ key }}" class="form-label">{{ field[1] }}</label>
+                        <input id="{{ key }}" name="{{ key }}" type="{{ field[2] }}" autocomplete="{{ field[3] }}"
+                               value="{{ field[4] }}" required
+                               class="form-control{% if error %} is-invalid{% endif %}"
+                               {% if error %}aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %}>
+                        {% if error %}
+                            <div id="{{ key }}-error" class="invalid-feedback">{{ error }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-dark">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
