@@ -12,7 +12,7 @@ use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
 use App\controllers\UserController;
 use App\models\CustomerModel;
-
+use App\controllers\ProfileController;
 Flight::route('GET /',  [HomeController::class, 'index']);
 
 Flight::route('GET /register',  [AuthController::class, 'showRegister']);
@@ -38,6 +38,8 @@ Flight::group('', function () {
     Flight::route('GET /orders/@id:[0-9]+', [OrderController::class, 'show']);
     Flight::route('GET /products', [ProductController::class, 'index']);
     Flight::route('GET /products/@id:[0-9]+', [ProductController::class, 'show']);
+    Flight::route('GET /profile', [ProfileController::class, 'show']);
+    Flight::route('POST /profile', [ProfileController::class, 'update']);
 
     Flight::group('', function () {
         Flight::route('GET /dashboard', [DashboardController::class, 'index']);
@@ -54,9 +56,9 @@ Flight::group('', function () {
         Flight::route('POST /customers/@id:[0-9]+/delete', [CustomerController::class, 'destroy']);
         Flight::route('POST /customers/@id:[0-9]+', [CustomerController::class, 'update']);
         Flight::route('GET /products/new', [ProductController::class, 'create']);
-Flight::route('POST /products', [ProductController::class, 'store']);
-Flight::route('GET /products/@id:[0-9]+/edit', [ProductController::class, 'edit']);
-Flight::route('POST /products/@id:[0-9]+', [ProductController::class, 'update']);
+        Flight::route('POST /products', [ProductController::class, 'store']);
+        Flight::route('GET /products/@id:[0-9]+/edit', [ProductController::class, 'edit']);
+        Flight::route('POST /products/@id:[0-9]+', [ProductController::class, 'update']);
         Flight::route('GET /products/@id:[0-9]+/delete', [ProductController::class, 'confirmDelete']);
         Flight::route('POST /products/@id:[0-9]+/delete', [ProductController::class, 'destroy']);
     }, [new RoleMiddleware('gestionnaire')]);
