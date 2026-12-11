@@ -35,7 +35,8 @@ class AuthController
 
         if (!$result['errors']) {
             mark_sent('/login');
-            flash('success', 'Compte créé. Vous pouvez vous connecter.');
+            VerificationController::sendLink($result['id'], UserModel::normalizeEmail($email));
+            flash('success', 'Compte créé. Un lien de vérification a été envoyé à votre adresse.');
             Flight::redirect('/login');
             return;
         }

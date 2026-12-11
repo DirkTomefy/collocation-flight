@@ -93,7 +93,7 @@ Ouvrir <http://localhost:8000/>.
 
 ## E-mails
 
-L'envoi est simulé : aucun e-mail ne part. Les messages, dont le lien de mot de passe oublié, sont écrits dans `storage/mails.log`. Le lien est valable 1 heure, une seule fois, avec 3 demandes par adresse et par heure.
+L'envoi est simulé : aucun e-mail ne part. Les messages, dont les liens, sont écrits dans `storage/mails.log`. À l'inscription, un lien de vérification de l'adresse (24 heures, une seule fois) y est ajouté. Le lien de mot de passe oublié est valable 1 heure, une seule fois, avec 3 demandes par adresse et par heure.
 
 L'adresse utilisée dans les liens est `app.url` dans `app/config/config.php`. La changer si le serveur tourne sur un autre port.
 

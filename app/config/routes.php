@@ -11,6 +11,7 @@ use App\controllers\TrashController;
 use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
 use App\controllers\UserController;
+use App\controllers\VerificationController;
 use App\models\CustomerModel;
 use App\controllers\ProfileController;
 Flight::route('GET /',  [HomeController::class, 'index']);
@@ -19,6 +20,8 @@ Flight::route('GET /register',  [AuthController::class, 'showRegister']);
 Flight::route('POST /register', [AuthController::class, 'register']);
 Flight::route('GET /login', [AuthController::class, 'showLogin']);
 Flight::route('POST /login', [AuthController::class, 'login']);
+
+Flight::route('GET /verify-email', [VerificationController::class, 'verify']);
 
 Flight::route('GET /forgot-password', [PasswordController::class, 'showForgot']);
 Flight::route('POST /forgot-password', [PasswordController::class, 'sendLink']);
