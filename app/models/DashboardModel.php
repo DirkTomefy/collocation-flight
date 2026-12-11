@@ -8,7 +8,8 @@ use Flight;
 class DashboardModel
 {
     private const REVENUE_STATUSES = ['validated', 'delivered'];
-    private const MAX_DAYS = 366;
+    private const PENDING_STATUSES = ['draft', 'validated'];
+    public const MAX_DAYS = 366;
 
     public static function dailyRevenue(string $from, string $to): array
     {
@@ -34,6 +35,28 @@ class DashboardModel
         }
 
         return $days;
+    }
+
+    public static function ordersCount(string $from, string $to): int
+    {
+        return self::count(['date_from' => $from, 'date_to' => $to]);
+    }
+
+    public static function pendingCount(string $from, string $to): int
+    {
+        $count = 0;
+        foreach (self::PENDING_STATUSES as $status) {
+            $count += self::count(['status' => $status, 'date_from' => $from, 'date_to' => $to]);
+        }
+
+        return $count;
+    }
+
+    private static function count(array $filters): int
+    {
+        [$where, $params] = OrderModel::where($filters);
+
+        return (int) Flight::db()->fetchField("SELECT COUNT(*) FROM orders o $where", $params);
     }
 
     private static function days(string $from, string $to): array
