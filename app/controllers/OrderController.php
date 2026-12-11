@@ -82,6 +82,7 @@ class OrderController
         if ($errors === []) {
             try {
                 $orderId = OrderModel::insert($customerId, (int) $_SESSION['user_id'], $lines);
+                flash('success', 'Commande n° ' . $orderId . ' enregistrée.');
                 Flight::redirect('/orders/' . $orderId);
                 return;
             } catch (InvalidArgumentException $e) {
@@ -113,6 +114,7 @@ class OrderController
         if ($errors === []) {
             try {
                 OrderModel::updateLines((int) $order['id'], $lines);
+                flash('success', 'Commande n° ' . $order['id'] . ' modifiée.');
                 Flight::redirect('/orders/' . $order['id']);
                 return;
             } catch (InvalidArgumentException $e) {
@@ -142,13 +144,14 @@ class OrderController
 
         $status = OrderModel::status(input('status'));
         if ($status === null) {
-            Flight::halt(422, 'Statut inconnu.');
+            $this->reject($orderId, 'Statut inconnu.');
         }
 
         if ($status === 'cancelled' || !OrderModel::updateStatus($orderId, OrderModel::findStatus($orderId), $status)) {
-            Flight::halt(422, 'Changement de statut non autorisé.');
+            $this->reject($orderId, 'Changement de statut non autorisé.');
         }
 
+        flash('success', 'Statut de la commande modifié.');
         Flight::redirect('/orders/' . $orderId);
     }
 
@@ -172,9 +175,10 @@ class OrderController
         $order = $this->cancellableOrder($id);
 
         if (!OrderModel::updateStatus((int) $order['id'], $order['status'], 'cancelled')) {
-            Flight::halt(422, 'Cette commande ne peut plus être annulée.');
+            $this->reject((int) $order['id'], 'Cette commande ne peut plus être annulée.');
         }
 
+        flash('success', 'Commande n° ' . $order['id'] . ' annulée.');
         Flight::redirect('/orders/' . $order['id']);
     }
 
@@ -209,6 +213,7 @@ class OrderController
         }
 
         OrderModel::delete($orderId);
+        flash('success', 'Commande n° ' . $orderId . ' supprimée.');
         Flight::redirect('/orders');
     }
 
@@ -222,10 +227,17 @@ class OrderController
         }
 
         if (!$this->isCancellable($order['status'])) {
-            Flight::halt(422, 'Cette commande ne peut plus être annulée.');
+            $this->reject($orderId, 'Cette commande ne peut plus être annulée.');
         }
 
         return $order;
+    }
+
+    private function reject(int $orderId, string $message): void
+    {
+        flash('error', $message);
+        Flight::response()->header('Location', '/orders/' . $orderId);
+        Flight::halt(303);
     }
 
     private function isCancellable(string $status): bool
@@ -249,7 +261,7 @@ class OrderController
         }
 
         if ($order['status'] !== 'draft') {
-            Flight::halt(422, 'Seule une commande en brouillon peut être modifiée.');
+            $this->reject($orderId, 'Seule une commande en brouillon peut être modifiée.');
         }
 
         return $order;
