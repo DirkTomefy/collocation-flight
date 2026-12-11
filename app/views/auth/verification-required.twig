@@ -1,0 +1,17 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Vérification de l’adresse - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="card app-card app-card-login mx-auto">
+        <div class="card-body">
+            <h1>Vérifiez votre adresse e-mail</h1>
+            <p>Votre adresse n’est pas encore vérifiée. L’accès à l’application sera disponible après validation du lien reçu par e-mail.</p>
+            <p>Vous n’avez pas reçu le message ou le lien a expiré ? Vous pouvez en demander un nouveau.</p>
+            <form method="post" action="/verification-required/resend">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-dark">Renvoyer le lien</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

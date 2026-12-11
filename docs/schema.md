@@ -21,6 +21,8 @@ erDiagram
             text role "user, gestionnaire, admin"
             int failed_attempts
             text locked_until
+            text email_verified_at
+            text pending_email "nouvelle adresse non confirmée"
             text created_at }
     customers { int id PK
                 text name
@@ -54,6 +56,7 @@ erDiagram
     tokens { int id PK
              int user_id FK
              text token_hash UK
+             text type "reset, verify, change"
              text expires_at
              text used_at
              text created_at }
@@ -72,6 +75,9 @@ erDiagram
                  int target_id
                  text details "jamais de mot de passe ni de jeton"
                  text created_at }
+    verification_requests { int id PK
+                            text email
+                            text requested_at }
     reset_requests { int id PK
                      text email "adresse demandée, connue ou non"
                      text requested_at }
