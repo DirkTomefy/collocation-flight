@@ -41,7 +41,9 @@
                                     {{ title }}{% if current %} <span aria-hidden="true">{{ direction == 'asc' ? '▲' : '▼' }}</span>{% endif %}
                                 </a>
                             </th>
+
                         {% endfor %}
+                        <th scope="col">Disponibilité</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -50,6 +52,13 @@
                             <td>{{ product.name }}</td>
                             <td>{{ product.category_name }}</td>
                             <td class="text-nowrap">{{ product.price|number_format(0, ',', ' ') }} Ar</td>
+                            <td>
+                                {% if product.available %}
+                                    <span class="badge text-bg-success">Disponible</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Indisponible</span>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
