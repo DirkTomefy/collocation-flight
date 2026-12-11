@@ -3,6 +3,7 @@
 namespace App\models;
 
 use Flight;
+use InvalidArgumentException;
 
 class ProductModel
 {
@@ -86,5 +87,37 @@ class ProductModel
     public static function categoryOptions(): array
     {
         return Flight::db()->fetchPairs('SELECT id, name FROM categories ORDER BY name COLLATE NOCASE');
+    }
+    public static function categories(): array
+    {
+        return Flight::db()->fetchAll(
+            'SELECT c.id, c.name, COUNT(p.id) AS products_count
+             FROM categories c
+             LEFT JOIN products p ON p.category_id = c.id
+             GROUP BY c.id, c.name
+             ORDER BY c.name COLLATE NOCASE'
+        );
+    }
+
+    private static function validate(?string $name, int $categoryId, int $price, int $stock): void
+    {
+        if ($name !== null) {
+            $length = mb_strlen(trim($name));
+            if ($length === 0 || $length > 100) {
+                throw new InvalidArgumentException('Le nom est obligatoire (100 caractères maximum).');
+            }
+        }
+
+        if ($price <= 0) {
+            throw new InvalidArgumentException('Le prix doit être supérieur à 0.');
+        }
+
+        if ($stock < 0) {
+            throw new InvalidArgumentException('Le stock ne peut pas être négatif.');
+        }
+
+        if ((int) Flight::db()->fetchField('SELECT COUNT(*) FROM categories WHERE id = ?', [$categoryId]) === 0) {
+            throw new InvalidArgumentException('Catégorie inconnue.');
+        }
     }
 }
