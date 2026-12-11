@@ -15,6 +15,7 @@
             <h1>Créer un compte</h1>
             <form method="post" action="/register" novalidate>
                 {{ csrf_field() }}
+                {{ form_token_field() }}
                 {% for field in fields %}
                     {% set key = field[0] %}
                     {% set error = errors[key]|default(null) %}

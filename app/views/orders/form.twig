@@ -8,6 +8,7 @@
 
         <form method="post" action="{{ order ? '/orders/' ~ order.id : '/orders' }}" novalidate id="order-form">
             {{ csrf_field() }}
+            {{ form_token_field() }}
 
             {% if order %}
                 <p>Colocataire : <strong>{{ order.customer_name }}</strong></p>

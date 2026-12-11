@@ -75,6 +75,10 @@ class OrderController
 
     public function store(): void
     {
+        if (already_sent()) {
+            return;
+        }
+
         $customerId = OrderModel::id(input('customer_id'));
         $lines = $this->submittedLines();
         $errors = $this->validate($customerId, $lines);
@@ -82,6 +86,7 @@ class OrderController
         if ($errors === []) {
             try {
                 $orderId = OrderModel::insert($customerId, (int) $_SESSION['user_id'], $lines);
+                mark_sent('/orders/' . $orderId);
                 flash('success', 'Commande n° ' . $orderId . ' enregistrée.');
                 Flight::redirect('/orders/' . $orderId);
                 return;
