@@ -10,8 +10,12 @@ class AuthController
 
     public function showRegister(): void
     {
-        if (!empty($_SESSION['user_id'])) {
-            Flight::redirect('/');
+        $user = empty($_SESSION['user_id'])
+            ? null
+            : UserModel::findSessionUser((int) $_SESSION['user_id']);
+
+        if ($user !== null) {
+            Flight::redirect($user['verified'] ? '/' : '/verification-required');
             return;
         }
 
@@ -35,7 +39,8 @@ class AuthController
 
         if (!$result['errors']) {
             mark_sent('/login');
-            flash('success', 'Compte créé. Vous pouvez vous connecter.');
+            VerificationController::sendLink($result['id'], UserModel::normalizeEmail($email));
+            flash('success', 'Compte créé. Un lien de vérification a été envoyé à votre adresse.');
             Flight::redirect('/login');
             return;
         }
@@ -49,8 +54,12 @@ class AuthController
 
     public function showLogin(): void
     {
-        if (!empty($_SESSION['user_id'])) {
-            Flight::redirect('/');
+        $user = empty($_SESSION['user_id'])
+            ? null
+            : UserModel::findSessionUser((int) $_SESSION['user_id']);
+
+        if ($user !== null) {
+            Flight::redirect($user['verified'] ? '/' : '/verification-required');
             return;
         }
 
@@ -83,7 +92,7 @@ class AuthController
         $_SESSION['last_activity'] = time();
         flash('success', 'Connexion réussie.');
  
-        Flight::redirect('/');
+        Flight::redirect(UserModel::isVerified((int) $user['id']) ? '/' : '/verification-required');
     }
 
     public function logout(): void

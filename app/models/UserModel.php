@@ -18,11 +18,34 @@ class UserModel
         return $role === false ? null : (string) $role;
     }
 
+    public static function isVerified(int $id): bool
+    {
+        return Flight::db()->fetchRow('SELECT id FROM users WHERE id = ? AND email_verified_at IS NOT NULL', [$id]) !== null;
+    }
+
+    public static function markVerified(int $id): void
+    {
+        $data = ['email_verified_at' => gmdate('Y-m-d H:i:s')];
+
+        Flight::db()->update('users', $data, 'id = ? AND email_verified_at IS NULL', [$id]);
+    }
+
     public static function findSessionUser(int $id): ?array
     {
-        $user = Flight::db()->fetchRow('SELECT name, role FROM users WHERE id = ?', [$id]);
+        $user = Flight::db()->fetchRow('SELECT name, role, email_verified_at FROM users WHERE id = ?', [$id]);
 
-        return ($user === null || count($user) === 0) ? null : ['name' => $user['name'], 'role' => $user['role']];
+        return ($user === null || count($user) === 0) ? null : [
+            'name'     => $user['name'],
+            'role'     => $user['role'],
+            'verified' => $user['email_verified_at'] !== null,
+        ];
+    }
+
+    public static function findEmailById(int $id): ?string
+    {
+        $email = Flight::db()->fetchField('SELECT email FROM users WHERE id = ?', [$id]);
+
+        return $email === false ? null : (string) $email;
     }
 
     public static function findByEmail(string $email)

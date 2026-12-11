@@ -11,6 +11,7 @@ use App\controllers\TrashController;
 use App\middlewares\AuthMiddleware;
 use App\middlewares\RoleMiddleware;
 use App\controllers\UserController;
+use App\controllers\VerificationController;
 use App\models\CustomerModel;
 use App\controllers\ProfileController;
 Flight::route('GET /',  [HomeController::class, 'index']);
@@ -19,6 +20,11 @@ Flight::route('GET /register',  [AuthController::class, 'showRegister']);
 Flight::route('POST /register', [AuthController::class, 'register']);
 Flight::route('GET /login', [AuthController::class, 'showLogin']);
 Flight::route('POST /login', [AuthController::class, 'login']);
+Flight::route('POST /logout', [AuthController::class, 'logout']);
+
+Flight::route('GET /verify-email', [VerificationController::class, 'verify']);
+Flight::route('GET /verification-required', [VerificationController::class, 'showPending']);
+Flight::route('POST /verification-required/resend', [VerificationController::class, 'resend']);
 
 Flight::route('GET /forgot-password', [PasswordController::class, 'showForgot']);
 Flight::route('POST /forgot-password', [PasswordController::class, 'sendLink']);
@@ -28,7 +34,6 @@ Flight::route('POST /reset-password', [PasswordController::class, 'reset']);
 Flight::route('GET /hello',  [AuthController::class, 'hello']);
 
 Flight::group('', function () {
-    Flight::route('POST /logout', [AuthController::class, 'logout']);
     Flight::route('GET /orders', [OrderController::class, 'index']);
     Flight::route('GET /orders/new', [OrderController::class, 'create']);
     Flight::route('POST /orders', [OrderController::class, 'store']);

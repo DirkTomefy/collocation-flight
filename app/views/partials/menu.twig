@@ -1,15 +1,21 @@
 {% if current_user %}
-    {% set manager = current_user.role in ['gestionnaire', 'admin'] %}
-    {% set links = [
-        { url: '/', label: 'Accueil', show: true },
-        { url: '/customers', label: 'Clients/Colocataires', show: true },
-        { url: '/products', label: 'Produits', show: true },
-        { url: '/orders', label: 'Commandes', show: true },
-        { url: '/dashboard', label: 'Tableau de bord', show: manager },
-        { url: '/users', label: 'Comptes', show: current_user.role == 'admin' },
-        { url: '/admin/trash', label: 'Corbeille', show: current_user.role == 'admin' },
-        { url: '/profile', label: 'Profil', show: true },
-    ] %}
+    {% if current_user.verified %}
+        {% set manager = current_user.role in ['gestionnaire', 'admin'] %}
+        {% set links = [
+            { url: '/', label: 'Accueil', show: true },
+            { url: '/customers', label: 'Clients/Colocataires', show: true },
+            { url: '/products', label: 'Produits', show: true },
+            { url: '/orders', label: 'Commandes', show: true },
+            { url: '/dashboard', label: 'Tableau de bord', show: manager },
+            { url: '/users', label: 'Comptes', show: current_user.role == 'admin' },
+            { url: '/admin/trash', label: 'Corbeille', show: current_user.role == 'admin' },
+            { url: '/profile', label: 'Profil', show: true },
+        ] %}
+    {% else %}
+        {% set links = [
+            { url: '/verification-required', label: 'Vérification de l’adresse', show: true },
+        ] %}
+    {% endif %}
 {% else %}
     {% set links = [
         { url: '/', label: 'Accueil', show: true },
