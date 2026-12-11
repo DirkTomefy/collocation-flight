@@ -262,7 +262,7 @@ class OrderModel
         return "$column $way, o.id $way";
     }
 
-    private static function where(array $filters): array
+    public static function where(array $filters): array
     {
         $values = [
             'o.status = ?'                      => self::status($filters['status'] ?? null),
