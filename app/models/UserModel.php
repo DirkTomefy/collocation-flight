@@ -192,4 +192,68 @@ class UserModel
 
         return ['rows' => $rows, 'total' => $total];
     }
+
+        public static function findProfile(int $id): ?array
+    {
+        $user = Flight::db()->fetchRow('SELECT name, email FROM users WHERE id = ?', [$id]);
+
+        return ($user === null || count($user) === 0)
+            ? null
+            : ['name' => $user['name'], 'email' => $user['email']];
+    }
+
+    public static function updateProfile(int $userId, string $name, string $email): array
+    {
+        $name   = trim($name);
+        $email  = self::normalizeEmail($email);
+        $errors = [];
+
+        if ($name === '' || mb_strlen($name) > 80) {
+            $errors['name'] = 'Le nom est obligatoire (80 caractères maximum).';
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150) {
+            $errors['email'] = 'Adresse e-mail invalide.';
+        } else {
+            $other = self::findByEmail($email);
+            if ($other !== null && (int) $other['id'] !== $userId) {
+                $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+            }
+        }
+
+        if ($errors) {
+            return $errors;
+        }
+
+        try {
+            Flight::db()->update('users', ['name' => $name, 'email' => $email], 'id = ?', [$userId]);
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '23000') {
+                throw $e;
+            }
+            return ['email' => 'Cette adresse e-mail est déjà utilisée.'];
+        }
+
+        return [];
+    }
+        public static function changePassword(int $userId, string $current, string $password, string $confirm): array
+    {
+        $profile = self::findProfile($userId);
+
+        
+        if (self::authenticate($profile['email'], $current) === null) {
+            return ['current_password' => 'Mot de passe actuel incorrect. Après 5 échecs, le compte est bloqué 15 minutes.'];
+        }
+
+        $errors = self::passwordErrors($password, $confirm);
+        if ($errors) {
+            return $errors;
+        }
+
+        self::updatePassword($userId, $password);
+        
+        Flight::db()->delete('tokens', 'user_id = ?', [$userId]);
+
+        return [];
+    }
 }

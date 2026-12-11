@@ -1,0 +1,22 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Mon profil - CollocationFlight{% endblock %}
+
+{% block content %}
+    <h1>Mon profil</h1>
+    <div class="card app-card">
+        <div class="card-body">
+            <h2 class="h5">Informations</h2>
+            <dl>
+                <dt>Nom</dt>
+                <dd>{{ profile.name }}</dd>
+                <dt>E-mail</dt>
+                <dd>{{ profile.email }}</dd>
+                <dt>Rôle</dt>
+                <dd>{{ current_user.role }}</dd>
+            </dl>
+            <a href="/profile/edit" class="btn btn-dark">Modifier</a>
+            <a href="/profile/password" class="btn btn-outline-dark">Changer le mot de passe</a>
+        </div>
+    </div>
+{% endblock %}
