@@ -54,6 +54,10 @@ class ProductController
             ],
         ]);
     }
+    public function create(): void
+    {
+        $this->renderForm(null, [], []);
+    }
      public function store(): void
     {
         $data   = $this->submitted();
