@@ -159,7 +159,7 @@ class ProductModel
         self::validate(null, $categoryId, $price, $stock);
 
         return Flight::db()->transaction(function ($db) use ($id, $categoryId, $price, $stock, $userId, $reason) {
-            $current = $db->fetchRow('SELECT stock FROM products WHERE id = ?', [$id]);
+            $current = $db->fetchRow('SELECT stock FROM products WHERE id = ? AND deleted_at IS NULL', [$id]);
 
             if ($current === null || count($current) === 0) {
                 return false;
@@ -185,7 +185,7 @@ class ProductModel
             'SELECT p.id, p.name, p.category_id, p.price, p.stock, p.available, c.name AS category_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
-             WHERE p.id = ?',
+             WHERE p.id = ? AND p.deleted_at IS NULL',
             [$id]
         );
 

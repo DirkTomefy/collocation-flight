@@ -54,18 +54,41 @@ class ProductController
             ],
         ]);
     }
+    public function show(string $id): void
+    {
+        $product = ProductModel::findById((int) $id);
+
+        if ($product === null) {
+            Flight::notFound();
+            return;
+        }
+
+        view('products/show', [
+            'product'    => $product,
+            'breadcrumb' => [
+                ['label' => 'Accueil', 'url' => '/'],
+                ['label' => 'Produits', 'url' => '/products'],
+                ['label' => $product['name'], 'url' => null],
+            ],
+        ]);
+    }
+
     public function create(): void
     {
         $this->renderForm(null, [], []);
     }
      public function store(): void
     {
+        if (already_sent()) {
+            return;
+        }
+
         $data   = $this->submitted();
         $errors = $this->validate($data, true);
 
         if ($errors === []) {
             try {
-                ProductModel::insert(
+                $productId = ProductModel::insert(
                     trim($data['name']),
                     (int) $data['category_id'],
                     (int) $data['price'],
@@ -73,6 +96,7 @@ class ProductController
                     $this->userId()
                 );
 
+                mark_sent('/products/' . $productId);
                 flash('success', 'Produit enregistré.');
                 Flight::redirect('/products');
                 return;
