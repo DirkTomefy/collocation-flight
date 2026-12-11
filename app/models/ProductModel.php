@@ -179,4 +179,20 @@ class ProductModel
             return true;
         });
     }
+       public static function findById(int $id): ?array
+    {
+        $row = Flight::db()->fetchRow(
+            'SELECT p.id, p.name, p.category_id, p.price, p.stock, p.available, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE p.id = ?',
+            [$id]
+        );
+
+        if ($row === null || count($row) === 0) {
+            return null;
+        }
+
+        return $row instanceof \flight\util\Collection ? $row->getData() : (array) $row;
+    }
 }
