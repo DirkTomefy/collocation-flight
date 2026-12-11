@@ -22,6 +22,7 @@ Flight::route('GET /login', [AuthController::class, 'showLogin']);
 Flight::route('POST /login', [AuthController::class, 'login']);
 
 Flight::route('GET /verify-email', [VerificationController::class, 'verify']);
+Flight::route('POST /resend-verification', [VerificationController::class, 'resend']);
 
 Flight::route('GET /forgot-password', [PasswordController::class, 'showForgot']);
 Flight::route('POST /forgot-password', [PasswordController::class, 'sendLink']);
