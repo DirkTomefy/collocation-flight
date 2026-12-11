@@ -1,0 +1,33 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Tableau de bord - CollocationFlight{% endblock %}
+
+{% block content %}
+    <h1 class="app-title">Tableau de bord</h1>
+
+    <form method="get" action="/dashboard" class="app-filters">
+        <label>Du
+            <input type="date" name="from" value="{{ from }}" class="form-control form-control-sm">
+        </label>
+        <label>Au
+            <input type="date" name="to" value="{{ to }}" class="form-control form-control-sm">
+        </label>
+        <button type="submit" class="btn btn-dark btn-sm">Afficher</button>
+        <a href="/dashboard" class="btn btn-outline-dark btn-sm">30 derniers jours</a>
+    </form>
+
+    <dl class="row g-3">
+        <div class="col-md-4">
+            <dt>Commandes du jour ({{ today|date('d/m/Y') }})</dt>
+            <dd class="fs-4">{{ orders }}</dd>
+        </div>
+        <div class="col-md-4">
+            <dt>Chiffre d'affaires de la période</dt>
+            <dd class="fs-4">{{ revenue|number_format(0, ',', ' ') }} Ar</dd>
+        </div>
+        <div class="col-md-4">
+            <dt>Commandes en attente sur la période</dt>
+            <dd class="fs-4">{{ pending }}</dd>
+        </div>
+    </dl>
+{% endblock %}

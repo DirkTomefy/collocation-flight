@@ -2,6 +2,7 @@
 
 use App\controllers\AuthController;
 use App\controllers\CustomerController;
+use App\controllers\DashboardController;
 use App\controllers\HomeController;
 use App\controllers\OrderController;
 use App\controllers\PasswordController;
@@ -37,6 +38,7 @@ Flight::group('', function () {
     Flight::route('GET /orders/@id:[0-9]+', [OrderController::class, 'show']);
     
     Flight::group('', function () {
+        Flight::route('GET /dashboard', [DashboardController::class, 'index']);
         Flight::route('GET /users', [UserController::class, 'index']);
         Flight::route('GET /customers', [CustomerController::class, 'index']);
         Flight::route('GET /customers/@id:[0-9]+', [CustomerController::class, 'show']);
