@@ -62,6 +62,8 @@ Flight::group('', function () {
         Flight::route('POST /customers/@id:[0-9]+/delete', [CustomerController::class, 'destroy']);
         Flight::route('POST /customers/@id:[0-9]+', [CustomerController::class, 'update']);
         Flight::route('GET /products', [ProductController::class, 'index']);
+        Flight::route('GET /admin/trash', [TrashController::class, 'index']);
+        Flight::route('GET /admin/trash/@type:[a-z]+/@id:[0-9]+/delete', [TrashController::class, 'confirm']);
         Flight::route('POST /admin/trash/@type:[a-z]+/@id:[0-9]+/delete', [TrashController::class, 'destroy']);
     }, [new RoleMiddleware('admin')]);
 }, [new AuthMiddleware()]);

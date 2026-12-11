@@ -6,6 +6,17 @@ use Flight;
 
 class TrashModel
 {
+    private const LIST = [
+        'orders'    => "SELECT t.id, 'Commande n° ' || t.id || ' · ' || c.name AS label, t.deleted_at, 0 AS blocked
+                        FROM orders t JOIN customers c ON c.id = t.customer_id",
+        'customers' => 'SELECT t.id, t.name AS label, t.deleted_at,
+                               EXISTS (SELECT 1 FROM orders WHERE customer_id = t.id) AS blocked
+                        FROM customers t',
+        'products'  => 'SELECT t.id, t.name AS label, t.deleted_at,
+                               EXISTS (SELECT 1 FROM order_lines WHERE product_id = t.id) AS blocked
+                        FROM products t',
+    ];
+
     private const PURGE = [
         'orders'    => 'DELETE FROM orders WHERE id = ? AND deleted_at IS NOT NULL',
         'customers' => 'DELETE FROM customers WHERE id = ? AND deleted_at IS NOT NULL
@@ -14,13 +25,25 @@ class TrashModel
                         AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id = products.id)',
     ];
 
-    public static function contains(string $type, int $id): bool
+    public static function all(): array
     {
-        if (!isset(self::PURGE[$type])) {
-            return false;
+        $items = [];
+        foreach (self::LIST as $type => $sql) {
+            $items[$type] = Flight::db()->fetchAll(
+                "$sql WHERE t.deleted_at IS NOT NULL ORDER BY t.deleted_at DESC, t.id DESC"
+            );
         }
 
-        return Flight::db()->fetchRow("SELECT id FROM $type WHERE id = ? AND deleted_at IS NOT NULL", [$id]) !== null;
+        return $items;
+    }
+
+    public static function find(string $type, int $id): mixed
+    {
+        if (!isset(self::LIST[$type])) {
+            return null;
+        }
+
+        return Flight::db()->fetchRow(self::LIST[$type] . ' WHERE t.id = ? AND t.deleted_at IS NOT NULL', [$id]);
     }
 
     public static function purge(string $type, int $id): bool

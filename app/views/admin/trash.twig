@@ -1,0 +1,41 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Corbeille - CollocationFlight{% endblock %}
+
+{% block content %}
+    <h1 class="app-title">Corbeille</h1>
+
+    {% for type, title in titles %}
+        <h2 class="h6 fw-semibold mt-4">{{ title }}</h2>
+        {% if items[type] is empty %}
+            <p class="app-empty">Rien de supprimé ici.</p>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-bordered app-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Élément</th>
+                            <th scope="col">Supprimé le</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items[type] %}
+                            <tr>
+                                <td>{{ item.label }}</td>
+                                <td class="text-nowrap">{{ item.deleted_at|date('d/m/Y H:i') }}</td>
+                                <td class="text-end">
+                                    {% if item.blocked %}
+                                        <span class="text-muted">Conservé : lié à des commandes</span>
+                                    {% else %}
+                                        <a href="/admin/trash/{{ type }}/{{ item.id }}/delete" class="btn btn-outline-danger btn-sm">Effacer définitivement</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endblock %}

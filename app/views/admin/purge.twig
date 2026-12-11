@@ -1,0 +1,26 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Effacer définitivement - CollocationFlight{% endblock %}
+
+{% block content %}
+    <div class="card app-card mx-auto">
+        <div class="card-body">
+            <h1>Effacer définitivement ?</h1>
+            <p>{{ item.label }}</p>
+            {% if item.blocked %}
+                <p class="app-flash app-flash-error">Effacement impossible : des commandes sont liées à cet élément.</p>
+                <a href="/admin/trash" class="btn btn-outline-dark btn-sm">Retour à la corbeille</a>
+            {% else %}
+                <p class="app-flash app-flash-warning">
+                    {{ type == 'orders' ? 'La commande et ses lignes seront effacées.' : 'La fiche sera effacée.' }}
+                    Cette action est définitive.
+                </p>
+                <form method="post" action="/admin/trash/{{ type }}/{{ item.id }}/delete" class="d-flex gap-2">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn btn-danger btn-sm">Effacer définitivement</button>
+                    <a href="/admin/trash" class="btn btn-outline-dark btn-sm">Annuler</a>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
