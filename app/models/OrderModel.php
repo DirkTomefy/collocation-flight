@@ -12,17 +12,17 @@ class OrderModel
     public const STATUSES = ['draft', 'validated', 'delivered', 'cancelled'];
 
     public const TRANSITIONS = [
-        'draft'     => ['validated', 'cancelled'],
+        'draft' => ['validated', 'cancelled'],
         'validated' => ['delivered', 'cancelled'],
         'delivered' => [],
         'cancelled' => [],
     ];
 
     public const SORTS = [
-        'date'     => 'o.created_at',
+        'date' => 'o.created_at',
         'customer' => 'c.name COLLATE NOCASE',
-        'status'   => 'o.status',
-        'total'    => 'total',
+        'status' => 'o.status',
+        'total' => 'total',
     ];
 
     public static function search(
@@ -35,15 +35,40 @@ class OrderModel
         [$where, $params] = self::where($filters);
 
         return [
-            'rows'  => self::rows($where, $params, self::orderBy($sort, $direction), $limit, $offset),
+            'rows' => self::rows($where, $params, self::orderBy($sort, $direction), $limit, $offset),
             'total' => self::count($where, $params),
         ];
     }
-    public static function lister(): ?array
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
-        $row = Flight::db()->fetchAll('SELECT * FROM orders');
-        return $row;
+        $sql = 'SELECT * FROM orders';
+        $params = [];
+
+        if ($statut !== null) {
+            $sql .= ' WHERE status = ?';
+            $params[] = $statut;
+        }
+
+        $sql .= ' ORDER BY id';
+
+        if ($limite !== null) {
+            $sql .= ' LIMIT CAST(? AS INTEGER) OFFSET CAST(? AS INTEGER)';
+            array_push($params, max(1, $limite), max(0, $decalage));
+        }
+
+        return Flight::db()->fetchAll($sql, $params);
     }
+
+    public static function compter(?string $statut = null): int
+    {
+        if ($statut === null) {
+            return (int) Flight::db()->fetchField('SELECT COUNT(*) FROM orders');
+        }
+
+        return (int) Flight::db()->fetchField('SELECT COUNT(*) FROM orders WHERE status = ?', [$statut]);
+    }
+
+
     public static function findById(int $id): ?array
     {
         $row = Flight::db()->fetchRow(
@@ -125,12 +150,12 @@ class OrderModel
     private static function line(mixed $row): array
     {
         return [
-            'id'           => (int) $row['line_id'],
-            'product_id'   => (int) $row['product_id'],
+            'id' => (int) $row['line_id'],
+            'product_id' => (int) $row['product_id'],
             'product_name' => $row['product_name'],
-            'quantity'     => (int) $row['quantity'],
-            'unit_price'   => (int) $row['unit_price'],
-            'amount'       => (int) $row['quantity'] * (int) $row['unit_price'],
+            'quantity' => (int) $row['quantity'],
+            'unit_price' => (int) $row['unit_price'],
+            'amount' => (int) $row['quantity'] * (int) $row['unit_price'],
         ];
     }
 
@@ -230,7 +255,7 @@ class OrderModel
     private static function insertLine(int $orderId, mixed $line, ?int $unitPrice = null): void
     {
         $productId = self::id($line['product_id'] ?? null);
-        $quantity  = self::id($line['quantity'] ?? null);
+        $quantity = self::id($line['quantity'] ?? null);
 
         if ($productId === null || $quantity === null) {
             throw new InvalidArgumentException('Produit ou quantité invalide.');
@@ -331,7 +356,7 @@ class OrderModel
     private static function orderBy(string $sort, string $direction): string
     {
         $column = self::SORTS[$sort] ?? self::SORTS['date'];
-        $way    = strtolower($direction) === 'asc' ? 'ASC' : 'DESC';
+        $way = strtolower($direction) === 'asc' ? 'ASC' : 'DESC';
 
         return "$column $way, o.id $way";
     }
@@ -339,9 +364,9 @@ class OrderModel
     public static function where(array $filters): array
     {
         $values = [
-            'o.status = ?'                      => self::status($filters['status'] ?? null),
-            'o.customer_id = ?'                 => self::id($filters['customer_id'] ?? null),
-            'o.created_at >= ?'                 => self::date($filters['date_from'] ?? null),
+            'o.status = ?' => self::status($filters['status'] ?? null),
+            'o.customer_id = ?' => self::id($filters['customer_id'] ?? null),
+            'o.created_at >= ?' => self::date($filters['date_from'] ?? null),
             "o.created_at < date(?, '+1 day')" => self::date($filters['date_to'] ?? null),
         ];
         $values = array_filter($values, fn($value) => $value !== null);
