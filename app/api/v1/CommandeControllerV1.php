@@ -27,7 +27,6 @@ class CommandeControllerV1
         else{
             Reponse::ok($order);
         }
-        //        ou 404 si elle n'existe pas (voir partie 3)
     }
 
     public static function ajouter(): void
