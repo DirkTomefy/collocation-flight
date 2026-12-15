@@ -38,10 +38,18 @@ class CommandeControllerV1
         }
         $modifier = ModelsOrderModel::modifier($id, $data);
         if ($modifier) {
-            Reponse::ok(['message'=>'modifiecation avec succes']);
+            Reponse::ok(['message' => 'modification avec succes']);
+        } else {
+            Reponse::erreur('Modification non effectué', 404);
         }
-        else{
-            Reponse::erreur('Modification non effectue',404);
+    }
+    public static function supprimer(int $id): void 
+    {
+        $reussie= ModelsOrderModel::supprimer($id);
+        if ($reussie) {
+            Reponse::ok(['message' => 'Suppression avec succes']);
+        }else{
+            Reponse::erreur('Ressource non trouvée',404);
         }
     }
 }
