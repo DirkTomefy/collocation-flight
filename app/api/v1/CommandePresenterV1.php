@@ -2,6 +2,8 @@
 
 namespace App\api\v1;
 
+use flight\util\Collection;
+
 class CommandePresenterV1
 {
     /** Champ de la base => noms acceptés en entrée v1 (le premier présent est utilisé). */
@@ -23,9 +25,9 @@ class CommandePresenterV1
     ];
 
     /** Sortie : la v1 renvoie les champs tels que la base les fournit. */
-    public static function presenter(array $c): array
+    public static function presenter(array|Collection $c): array
     {
-        return $c;
+        return $c instanceof Collection ? $c->getData() : $c;
     }
 
     /** Entrée : traduit les noms de champs v1 vers ceux de la base. */
