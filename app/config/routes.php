@@ -32,8 +32,10 @@ Flight::route('GET /reset-password', [PasswordController::class, 'showReset']);
 Flight::route('POST /reset-password', [PasswordController::class, 'reset']);
 
 Flight::route('GET /hello',  [AuthController::class, 'hello']);
-
+// commande withoud login
+Flight::route('GET /commandes', [OrderController::class, 'index']);
 Flight::group('', function () {
+    
     Flight::route('GET /orders', [OrderController::class, 'index']);
     Flight::route('GET /orders/new', [OrderController::class, 'create']);
     Flight::route('POST /orders', [OrderController::class, 'store']);
