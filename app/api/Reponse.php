@@ -12,4 +12,18 @@ class Reponse
     {
         Flight::json(['erreur' => $message], $code);
     }
+    public static function concat(array $erreurs): string
+{
+    $message = '';
+
+    foreach ($erreurs as $champ => $erreur) {
+        if ($message !== '') {
+            $message .= ', ';
+        }
+
+        $message .= $champ . ' : ' . $erreur;
+    }
+
+    return $message;
+}
 }
