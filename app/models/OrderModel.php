@@ -78,20 +78,7 @@ class OrderModel
         return $row?->getData();
     }
 
-    public static function findForApi(int $id): ?array
-    {
-        $row = Flight::db()->fetchRow(
-            'SELECT o.id, o.customer_id, o.user_id, o.amount, o.status, o.created_at,
-                    c.name AS customer_name
-             FROM orders o
-             JOIN customers c ON c.id = o.customer_id
-             WHERE o.id = ? AND o.deleted_at IS NULL',
-            [$id]
-        );
-
-        return $row?->getData();
-    }
-
+   
     public static function findWithLines(int $id): ?array
     {
         $rows = Flight::db()->fetchAll(
