@@ -2,7 +2,6 @@
 
 namespace App\models;
 
-use DateTime;
 use DateTimeImmutable;
 use Flight;
 use InvalidArgumentException;
@@ -79,6 +78,20 @@ class OrderModel
         return $row?->getData();
     }
 
+    public static function findForApi(int $id): ?array
+    {
+        $row = Flight::db()->fetchRow(
+            'SELECT o.id, o.customer_id, o.user_id, o.amount, o.status, o.created_at,
+                    c.name AS customer_name
+             FROM orders o
+             JOIN customers c ON c.id = o.customer_id
+             WHERE o.id = ? AND o.deleted_at IS NULL',
+            [$id]
+        );
+
+        return $row?->getData();
+    }
+
     public static function findWithLines(int $id): ?array
     {
         $rows = Flight::db()->fetchAll(
@@ -88,7 +101,7 @@ class OrderModel
                     p.name AS product_name
              FROM orders o
              JOIN customers c ON c.id = o.customer_id
-             JOIN users u ON u.id = o.user_id
+             LEFT JOIN users u ON u.id = o.user_id
              LEFT JOIN order_lines l ON l.order_id = o.id
              LEFT JOIN products p ON p.id = l.product_id
              WHERE o.id = ? AND o.deleted_at IS NULL
@@ -98,37 +111,83 @@ class OrderModel
 
         return $rows ? self::assemble($rows) : null;
     }
-    public static function valider(array $data): array
+    /**
+     * Validation partagée (web, API v1, API v2). Reçoit les données au format
+     * "base" (customer_id, user_id, amount, status, created_at) : chaque
+     * contrôleur traduit ses propres noms de champs avant l'appel.
+     *
+     * Création : customer_id obligatoire, amount / status / created_at ont une valeur par défaut.
+     * Modification : seuls les champs présents sont validés et retournés.
+     *
+     * @return array{0: array<string, mixed>, 1: array<string, string>} [colonnes valides, erreurs par champ]
+     */
+    public static function valider(array $data, bool $creation = true): array
     {
-        $erreurs = [];
+        $colonnes = [];
+        $erreurs  = [];
 
-        // Vérification du client
-        if (empty($data['client'])) {
-            $erreurs['client'] = 'Client obligatoire';
+        if (array_key_exists('customer_id', $data)) {
+            $id = self::entier($data['customer_id'], 1);
+            $id === null
+                ? $erreurs['customer_id'] = 'entier supérieur ou égal à 1 attendu'
+                : $colonnes['customer_id'] = $id;
+        } elseif ($creation) {
+            $erreurs['customer_id'] = 'obligatoire';
         }
 
-        // Vérification du montant
-        if (!isset($data['montant']) || !is_numeric($data['montant']) || $data['montant'] < 0) {
-            $erreurs['montant'] = 'Montant positif attendu';
-        }
-        // Vérification du statut
-        if (empty($data['status'])) {
-            $erreurs['status'] = 'Statut obligatoire';
-        } elseif (!in_array($data['status'], self::STATUSES, true)) {
-            $erreurs['status'] = 'Statut invalide. Valeurs autorisées : ' . implode(', ', self::STATUSES);
-        }
-        // Vérification de la date (AAAA-MM-JJ)
-        if (empty($data['date'])) {
-            $erreurs['date'] = 'Date obligatoire';
-        } else {
-            $date = DateTime::createFromFormat('!Y-m-d', $data['date']);
-            if (!$date || $date->format('Y-m-d') !== $data['date']) {
-                $erreurs['date'] = 'Date invalide. Format attendu : AAAA-MM-JJ';
+        if (array_key_exists('user_id', $data)) {
+            if ($data['user_id'] === null) {
+                $colonnes['user_id'] = null;
+            } else {
+                $id = self::entier($data['user_id'], 1);
+                $id === null
+                    ? $erreurs['user_id'] = 'entier supérieur ou égal à 1, ou null, attendu'
+                    : $colonnes['user_id'] = $id;
             }
         }
 
-        return $erreurs;
+        if (array_key_exists('amount', $data)) {
+            $montant = self::entier($data['amount'], 0);
+            $montant === null
+                ? $erreurs['amount'] = 'entier positif ou nul attendu'
+                : $colonnes['amount'] = $montant;
+        } elseif ($creation) {
+            $colonnes['amount'] = 0;
+        }
+
+        if (array_key_exists('status', $data)) {
+            $statut = is_string($data['status']) ? self::status($data['status']) : null;
+            $statut === null
+                ? $erreurs['status'] = 'valeur attendue : ' . implode(', ', self::STATUSES)
+                : $colonnes['status'] = $statut;
+        } elseif ($creation) {
+            $colonnes['status'] = 'draft';
+        }
+
+        if (array_key_exists('created_at', $data)) {
+            $date = self::date($data['created_at']);
+            $date === null
+                ? $erreurs['created_at'] = 'date valide au format AAAA-MM-JJ attendue'
+                : $colonnes['created_at'] = $date;
+        } elseif ($creation) {
+            $colonnes['created_at'] = date('Y-m-d');
+        }
+
+        return [$colonnes, $erreurs];
     }
+
+    /** Entier strict >= $min : refuse booléens, décimaux et tableaux. */
+    private static function entier(mixed $value, int $min): ?int
+    {
+        if (!is_int($value) && !is_string($value)) {
+            return null;
+        }
+
+        $n = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min]]);
+
+        return $n === false ? null : $n;
+    }
+
     private static function assemble(array $rows): array
     {
         $order = [];
@@ -159,7 +218,7 @@ class OrderModel
         ];
     }
 
-    public static function insert(int $customerId, int $userId, array $lines): int
+    public static function insert(int $customerId, ?int $userId, array $lines): int
     {
         if ($lines === []) {
             throw new InvalidArgumentException('Une commande a au moins une ligne.');
@@ -284,7 +343,7 @@ class OrderModel
     {
         $row = Flight::db()->fetchRow('SELECT user_id FROM orders WHERE id = ? AND deleted_at IS NULL', [$id]);
 
-        return $row === null ? null : (int) $row['user_id'];
+        return $row === null || $row['user_id'] === null ? null : (int) $row['user_id'];
     }
 
     public static function updateStatus(int $id, string $from, string $to): bool
@@ -339,7 +398,7 @@ class OrderModel
     private static function rows(string $where, array $params, string $orderBy, int $limit, int $offset): array
     {
         return Flight::db()->fetchAll(
-            "SELECT o.id, o.customer_id, o.user_id, o.status, o.created_at,
+            "SELECT o.id, o.customer_id, o.user_id, o.amount, o.status, o.created_at,
                     c.name AS customer_name,
                     COALESCE(SUM(l.quantity * l.unit_price), 0) AS total
              FROM orders o
