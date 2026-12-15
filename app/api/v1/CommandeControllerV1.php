@@ -44,6 +44,7 @@ class CommandeControllerV1
 
         Flight::response()->header('Location', "/api/v1/commandes/$id");
         Reponse::ok(OrderModel::findById($id), 201);
+    }
     public static function modifier(int $id): void
     {
         $data = json_decode(Flight::request()->getBody(), true);

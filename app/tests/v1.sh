@@ -28,5 +28,18 @@ curl -s -X PUT $BASE/commandes/1 \
   -H "Content-Type: application/json" \
   -d '{"client":1,"montant":18000,"statut":"validated","date_cmd":"2026-12-15"}' > /tmp/v1_modification.json
 
+# Modification d'une commande inexistante (404)
+curl -s -X PUT $BASE/commandes/99999 \
+  -H "Content-Type: application/json" \
+  -d '{"client":1,"montant":18000,"statut":"validated","date_cmd":"2026-12-15"}' > /tmp/v1_modification_404.json
+
+# Modification invalide (400)
+curl -s -X PUT $BASE/commandes/1 \
+  -H "Content-Type: application/json" \
+  -d '{"client":"","montant":-5}' > /tmp/v1_modification_validation.json
+
 # Suppression (204)
 curl -s -X DELETE $BASE/commandes/1 > /tmp/v1_suppression.json
+
+# Suppression d'une commande inexistante (404)
+curl -s -X DELETE $BASE/commandes/99999 > /tmp/v1_suppression_404.json
