@@ -2,6 +2,7 @@
 
 namespace App\models;
 
+use DateTime;
 use DateTimeImmutable;
 use Flight;
 use InvalidArgumentException;
@@ -72,7 +73,37 @@ class OrderModel
 
         return $rows ? self::assemble($rows) : null;
     }
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
 
+        // Vérification du client
+        if (empty($data['client'])) {
+            $erreurs['client'] = 'Client obligatoire';
+        }
+
+        // Vérification du montant
+        if (!isset($data['montant']) || !is_numeric($data['montant']) || $data['montant'] < 0) {
+            $erreurs['montant'] = 'Montant positif attendu';
+        }
+        // Vérification du statut
+        if (empty($data['status'])) {
+            $erreurs['status'] = 'Statut obligatoire';
+        } elseif (!in_array($data['status'], self::STATUSES, true)) {
+            $erreurs['status'] = 'Statut invalide. Valeurs autorisées : ' . implode(', ', self::STATUSES);
+        }
+        // Vérification de la date (AAAA-MM-JJ)
+        if (empty($data['date'])) {
+            $erreurs['date'] = 'Date obligatoire';
+        } else {
+            $date = DateTime::createFromFormat('!Y-m-d', $data['date']);
+            if (!$date || $date->format('Y-m-d') !== $data['date']) {
+                $erreurs['date'] = 'Date invalide. Format attendu : AAAA-MM-JJ';
+            }
+        }
+
+        return $erreurs;
+    }
     private static function assemble(array $rows): array
     {
         $order = [];
