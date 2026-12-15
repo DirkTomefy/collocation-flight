@@ -30,13 +30,19 @@ class CommandeControllerV1
     }
 
     public static function ajouter(): void
-{
-    $data       = Flight::request()->data;
-    $customerId = OrderModel::id($data['customer_id'] ?? null);
-    $userId     = OrderModel::id($data['user_id'] ?? null);   
-    $lines      = $data['lines'] ?? [];
+    {
+        $data = json_decode(Flight::request()->getBody(), true);
 
-    $orderId = OrderModel::insert($customerId, $userId, $lines);
+        // client = customer_id, montant = amount, statut = status, date_cmd = created_at
+        // TODO : validation (partie 5)
+        $id = OrderModel::creer([
+            'customer_id' => $data['customer_id'] ?? $data['client'] ?? null,
+            'amount'      => $data['montant'] ?? 0,
+            'status'      => $data['statut'] ?? 'draft',
+            'created_at'  => $data['date_cmd'] ?? date('Y-m-d'),
+        ]);
 
-}
+        Flight::response()->header('Location', "/api/v1/commandes/$id");
+        Reponse::ok(OrderModel::findById($id), 201);
+    }
 }
