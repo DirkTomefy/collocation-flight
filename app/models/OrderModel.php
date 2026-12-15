@@ -38,6 +38,20 @@ class OrderModel
             'total' => self::count($where, $params),
         ];
     }
+    public static function lister(): ?array
+    {
+        $row = Flight::db()->fetchAll('SELECT * FROM orders');
+        return $row ;
+    }
+    public static function findById(int $id): ?array
+    {
+        $row = Flight::db()->fetchRow(
+            'SELECT * FROM orders WHERE id = ?',
+            [$id]
+        );
+
+        return $row?->getData();
+    }
 
     public static function findWithLines(int $id): ?array
     {
@@ -270,7 +284,7 @@ class OrderModel
             'o.created_at >= ?'                 => self::date($filters['date_from'] ?? null),
             "o.created_at < date(?, '+1 day')" => self::date($filters['date_to'] ?? null),
         ];
-        $values = array_filter($values, fn ($value) => $value !== null);
+        $values = array_filter($values, fn($value) => $value !== null);
 
         $conditions = ['o.deleted_at IS NULL', ...array_keys($values)];
         $params = array_values($values);
