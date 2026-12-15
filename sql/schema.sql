@@ -44,6 +44,7 @@ CREATE TABLE orders (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
   user_id     INTEGER NULL REFERENCES users(id) ON DELETE RESTRICT,
+  amount      INTEGER NOT NULL DEFAULT 0 CHECK (amount >= 0),
   status      TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','validated','delivered','cancelled')),
   created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  TEXT NULL,
