@@ -1,4 +1,5 @@
 <?php
+
 namespace App\api\v1;
 
 use App\models\OrderModel ;
@@ -17,14 +18,13 @@ class CommandeControllerV1
     public static function lire($id): void
     {
 
-        $id =(int)$id;
+        $id = (int)$id;
         // TODO : trouver la commande, répondre 200 avec l'objet
         
         $order= OrderModel::findById($id);
         if (!$order) {
-            Reponse::erreur("Commandes introuvable",404);
-        }
-        else{
+            Reponse::erreur("Commandes introuvable", 404);
+        } else {
             Reponse::ok($order);
         }
     }
@@ -44,5 +44,27 @@ class CommandeControllerV1
 
         Flight::response()->header('Location', "/api/v1/commandes/$id");
         Reponse::ok(OrderModel::findById($id), 201);
+    public static function modifier(int $id): void
+    {
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
+        $modifier = OrderModel::modifier($id, $data);
+        if ($modifier) {
+            Reponse::ok(['message' => 'modification avec succes']);
+        } else {
+            Reponse::erreur('Modification non effectué', 404);
+        }
+    }
+    public static function supprimer(int $id): void 
+    {
+        $reussie= OrderModel::supprimer($id);
+        if ($reussie) {
+            Reponse::ok(['message' => 'Suppression avec succes']);
+        }else{
+            Reponse::erreur('Ressource non trouvée',404);
+        }
     }
 }
