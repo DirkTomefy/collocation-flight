@@ -45,22 +45,33 @@ class CommandeControllerV1
         Flight::response()->header('Location', "/api/v1/commandes/$id");
         Reponse::ok(OrderModel::findById($id), 201);
     }
-    public static function modifier(int $id): void
+    public static function modifier($id): void
     {
+        $id = (int)$id;
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
-        $modifier = OrderModel::modifier($id, $data);
+
+        $colonnes = [
+            'customer_id' => $data['customer_id'] ?? $data['client'] ?? null,
+            'amount'      => $data['montant'] ?? null,
+            'status'      => $data['statut'] ?? null,
+            'created_at'  => $data['date_cmd'] ?? null,
+        ];
+        $colonnes = array_filter($colonnes, fn($v) => $v !== null);
+
+        $modifier = OrderModel::modifier($id, $colonnes);
         if ($modifier) {
             Reponse::ok(['message' => 'modification avec succes']);
         } else {
             Reponse::erreur('Modification non effectué', 404);
         }
     }
-    public static function supprimer(int $id): void 
+    public static function supprimer($id): void 
     {
+        $id = (int)$id;
         $reussie= OrderModel::supprimer($id);
         if ($reussie) {
             Reponse::ok(['message' => 'Suppression avec succes']);
