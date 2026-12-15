@@ -3,6 +3,7 @@ namespace App\api\v1;
 
 use App\models\OrderModel as ModelsOrderModel;
 use Flight;
+use App\api\Reponse;
 
 
 class CommandeControllerV1
@@ -21,10 +22,10 @@ class CommandeControllerV1
         
         $order= ModelsOrderModel::findById($id);
         if (!$order) {
-             Flight::json([]);
+            Reponse::erreur("Commandes introuvable",404);
         }
         else{
-             Flight::json($order,200);
+            Reponse::ok($order);
         }
         //        ou 404 si elle n'existe pas (voir partie 3)
     }
