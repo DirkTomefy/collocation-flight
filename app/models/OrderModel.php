@@ -41,7 +41,7 @@ class OrderModel
     public static function lister(): ?array
     {
         $row = Flight::db()->fetchAll('SELECT * FROM orders');
-        return $row ;
+        return $row;
     }
     public static function findById(int $id): ?array
     {
@@ -118,6 +118,35 @@ class OrderModel
 
             return $orderId;
         });
+    }
+    public static function creer(array $data): int
+    {
+        $id = Flight::db()->insert('orders', $data);
+
+        return (int) $id;
+    }
+
+    public static function modifier(int $id, array $data): bool
+    {
+        $affected = Flight::db()->update(
+            'orders',
+            $data,
+            'id = ?',
+            [$id]
+        );
+
+        return $affected > 0;
+    }
+
+    public static function supprimer(int $id): bool
+    {
+        $affected = Flight::db()->delete(
+            'orders',
+            'id = ?',
+            [$id]
+        );
+
+        return $affected > 0;
     }
 
     public static function updateLines(int $orderId, array $lines): void
