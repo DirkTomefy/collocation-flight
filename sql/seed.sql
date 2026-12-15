@@ -152,4 +152,8 @@ INSERT INTO order_lines (order_id, product_id, quantity, unit_price) VALUES
   (29, 6, 3, 5000),
   (30, 4, 1, 6000);
 
+-- Montant stocké de chaque commande = somme de ses lignes.
+UPDATE orders SET amount = COALESCE(
+  (SELECT SUM(quantity * unit_price) FROM order_lines WHERE order_id = orders.id), 0);
+
 COMMIT;

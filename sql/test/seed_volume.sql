@@ -26,5 +26,11 @@ JOIN (SELECT id, price, ROW_NUMBER() OVER (ORDER BY id) - 1 AS rang FROM product
   ON p.rang = (o.id + k.n) % (SELECT COUNT(*) FROM products)
 WHERE o.id > (SELECT id FROM volume_start);
 
+
+-- Montant stocké de chaque commande = somme de ses lignes.
+UPDATE orders SET amount = COALESCE(
+  (SELECT SUM(quantity * unit_price) FROM order_lines WHERE order_id = orders.id), 0);
+
+
 DROP TABLE volume_start;
 COMMIT;

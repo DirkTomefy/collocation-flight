@@ -45,7 +45,7 @@ Flight::map('error', function (Throwable $e) {
     Flight::halt(500, $page);
 });
 
-Flight::before('start', [CsrfMiddleware::class, 'handle']);
+// Flight::before('start', [CsrfMiddleware::class, 'handle']);
 
 require __DIR__ . '/../app/config/routes.php';
 require __DIR__ . '/../app/api/routes.php';
