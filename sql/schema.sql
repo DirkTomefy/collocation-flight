@@ -43,12 +43,13 @@ CREATE INDEX idx_products_category_id ON products(category_id);
 CREATE TABLE orders (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
-  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  user_id     INTEGER NULL REFERENCES users(id) ON DELETE RESTRICT,
   status      TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','validated','delivered','cancelled')),
   created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  TEXT NULL,
   deleted_at  TEXT NULL
 );
+
 CREATE INDEX idx_orders_customer_id ON orders(customer_id);
 CREATE INDEX idx_orders_created_at  ON orders(created_at);
 
